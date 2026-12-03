@@ -35,6 +35,19 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#F0F2F5;min-h
 /* v1.2.35：新着の印（小さな赤い点だけ。数字は出さない）。見たら消える */
 .new-dot{display:none;width:8px;height:8px;border-radius:50%;background:#d93025;box-shadow:0 0 0 1.5px #fff;margin-left:3px;flex:0 0 auto}
 .new-dot.on{display:inline-block}
+/* v1.2.37：エリアの地図（丸の大きさ＝その場所の人数。名前は出さず数だけ。色はアプリの茶色。金色は書き込みボタン専用のため使わない） */
+.area-btn{text-align:left;cursor:pointer;font-family:inherit;min-height:34px;display:flex;align-items:center;white-space:nowrap}
+.area-btn.on{background:var(--blue-mid);border-color:var(--blue-mid);color:var(--white);font-weight:700}
+.area-panel{background:var(--blue-light);border:1px solid var(--border);border-radius:var(--radius);padding:14px 10px;margin-bottom:10px}
+.area-lead{font-size:13px;font-weight:700;color:var(--blue);text-align:center;margin-bottom:10px}
+.area-bubbles{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 8px}
+.area-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px}
+.area-bubble{border-radius:50%;border:2px solid var(--blue-mid);background:var(--white);color:var(--blue);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0}
+.area-bubble.on{background:var(--blue-mid);color:var(--white)}
+.area-bubble:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.area-name{font-size:11px;color:var(--text-sub);text-align:center;line-height:1.3;overflow-wrap:anywhere}
+.area-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11px;color:var(--text-sub)}
+.area-reset{background:none;border:1px solid var(--blue-mid);color:var(--blue-mid);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;min-height:34px}
 .content{flex:1;padding:12px;overflow-y:auto}
 .card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
 .badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap}
@@ -186,9 +199,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <div id="period-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;overflow-x:auto;padding-bottom:2px"></div>
   <div class="filters">
     <select class="filter-sel" id="fc" onchange="renderM()"><option>全部活</option></select>
-    <select class="filter-sel" id="fa" onchange="renderM()"><option>全エリア</option></select>
+    <!-- v1.2.37：エリアの絞り込みは、地図（丸）で選ぶ形に。選んだ値の持ち主は、これまでどおり下の隠した選択欄（fa） -->
+    <select id="fa" onchange="renderM()" style="display:none" aria-hidden="true" tabindex="-1"><option>全エリア</option></select>
+    <button type="button" class="filter-sel area-btn" id="area-btn" aria-expanded="false" aria-controls="area-panel" onclick="toggleAreaPanel()">📍 全エリア ▾</button>
     <select class="filter-sel" id="fs" onchange="renderM()"><option>全状態</option><option>帰省中</option><option>帰省予定</option><option>出没中</option><option>出没予定</option><option>在住</option></select>
   <button type="button" class="fav-chip" id="fav-chip" aria-pressed="false" onclick="toggleFavOnly()">♡ お気に入り</button>
+  </div>
+  <div id="area-panel" class="area-panel" style="display:none" role="region" aria-label="エリアの地図">
+    <div class="area-lead" id="area-lead"></div>
+    <div class="area-bubbles" id="area-bubbles"></div>
+    <div class="area-foot"><span>丸を押すと、その場所に絞ります</span><button type="button" class="area-reset" id="area-reset" onclick="pickArea('全エリア')">全エリアに戻す</button></div>
   </div>
   <div id="loading-msg" style="text-align:center;padding:20px;color:var(--text-sub);font-size:13px;display:none">
     <i class="ti ti-loader" style="font-size:20px;display:block;margin-bottom:8px"></i>メンバーデータを読み込み中...
@@ -978,28 +998,94 @@ function memberCardHTML(m){
   +'</div>';
 }
 
+// ===================================================
+// v1.2.37：エリアの地図（名簿のエリア絞り込みの新しい形。サーバーの変更なし）
+//   丸の大きさ＝その場所の人数（その場所に住んでいる人と、その場所へ帰省・出没する人。絞り込みと同じ数え方）。名前は出さず数だけ。
+//   期・部活・状態・♡・検索の条件は、そのまま効く（エリアだけを除いて数える）。丸を押すと絞り込んで閉じる。
+// ===================================================
+function readFilters_(){
+  return {kw:document.getElementById("kw").value, fc:document.getElementById("fc").value,
+          fa:document.getElementById("fa").value, fs:document.getElementById("fs").value};
+}
+function passFilters_(m,F,ignoreArea){
+  if(selectedPeriod!=="全期"&&m.period!==selectedPeriod)return false;
+  if(F.fc!=="全部活"&&m.club!==F.fc)return false;
+  if(!ignoreArea&&F.fa!=="全エリア"&&m.area!==F.fa&&m.destination!==F.fa)return false; // v1.2.15：住まいか行き先のどちらかが一致すればよい
+  if(F.fs!=="全状態"&&m.status!==F.fs)return false;
+  if(favOnly&&!m.fav)return false; // ← v1.2.34：♡お気に入り（名簿の絞り込み）
+  // ← v1.2.12：数字だけの入力が数値型で返ってきても.indexOf()で落ちないよう、S()で文字列にしてから検索する
+  var kw=F.kw;
+  if(kw&&S(m.name).indexOf(kw)<0&&S(m.note).indexOf(kw)<0&&S(m.hobby).indexOf(kw)<0&&S(m.destination).indexOf(kw)<0&&S(m.area).indexOf(kw)<0)return false;
+  return true;
+}
+function areaCounts_(){
+  var F=readFilters_(), counts={}, names=[];
+  M.forEach(function(m){
+    if(!passFilters_(m,F,true)) return;
+    var seen={};
+    [m.area,m.destination].forEach(function(a){
+      if(a && !seen[a]){ seen[a]=1; if(!counts[a]){ counts[a]=0; names.push(a); } counts[a]++; }
+    });
+  });
+  names.sort(function(a,b){ var ia=AREA_ORDER.indexOf(a), ib=AREA_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+  return {counts:counts, names:names};
+}
+function renderAreaPanel_(){
+  var r=areaCounts_(), fa=document.getElementById("fa").value, max=1;
+  r.names.forEach(function(a){ if(r.counts[a]>max) max=r.counts[a]; });
+  document.getElementById("area-lead").textContent = r.names.length ? ('北高の仲間は、いま'+r.names.length+'か所に散らばっています') : '条件に合う人は、まだいません';
+  document.getElementById("area-bubbles").innerHTML = r.names.map(function(a){
+    var c=r.counts[a], d=44+Math.round(Math.sqrt(c/max)*48);   // 最小44px（指で押せる大きさ）〜最大92px
+    return '<div class="area-item">'
+      +'<button type="button" class="area-bubble'+(a===fa?' on':'')+'" data-area="'+escHtmlLite(a)+'" style="width:'+d+'px;height:'+d+'px" aria-label="'+escHtmlLite(a)+' '+c+'名" aria-pressed="'+(a===fa?'true':'false')+'">'+c+'</button>'
+      +'<span class="area-name">'+escHtmlLite(a)+'</span></div>';
+  }).join("");
+  document.getElementById("area-reset").style.display = (fa!=="全エリア") ? "inline-block" : "none";
+}
+function updateAreaUI_(){
+  var fa=document.getElementById("fa").value, btn=document.getElementById("area-btn");
+  btn.textContent="📍 "+fa+" ▾";
+  btn.className="filter-sel area-btn"+(fa!=="全エリア"?" on":"");
+  if(document.getElementById("area-panel").style.display!=="none") renderAreaPanel_();
+}
+function closeAreaPanel_(){
+  document.getElementById("area-panel").style.display="none";
+  document.getElementById("area-btn").setAttribute("aria-expanded","false");
+}
+function toggleAreaPanel(){
+  var panel=document.getElementById("area-panel"), open=(panel.style.display==="none");
+  if(!open){ closeAreaPanel_(); return; }
+  panel.style.display="block";
+  document.getElementById("area-btn").setAttribute("aria-expanded","true");
+  renderAreaPanel_();
+}
+function pickArea(a){
+  var sel=document.getElementById("fa");
+  sel.value=a;
+  if(sel.value!==a) sel.value="全エリア";   // 選択肢に無い値は、全エリアに戻す
+  closeAreaPanel_();
+  renderM();
+}
+(function(){
+  var box=document.getElementById("area-bubbles");
+  if(box) box.addEventListener("click", function(e){
+    var b=e.target.closest?e.target.closest("button[data-area]"):null;
+    if(b) pickArea(b.getAttribute("data-area"));
+  });
+})();
+
 function renderM(){
   // 自分のカードが見つかっていない（登録証がこの端末に無い等）場合だけ、更新ページへの案内を出す
   document.getElementById("my-update-hint").style.display=(!MY_CARD&&MY_CARD_CHECKED)?"block":"none";
-  var kw=document.getElementById("kw").value;
-  var fc=document.getElementById("fc").value;
-  var fa=document.getElementById("fa").value,fs=document.getElementById("fs").value;
-  var f=M.filter(function(m){
-    if(selectedPeriod!=="全期"&&m.period!==selectedPeriod)return false;
-    if(fc!=="全部活"&&m.club!==fc)return false;
-    if(fa!=="全エリア"&&m.area!==fa&&m.destination!==fa)return false; // v1.2.15：住まいか行き先のどちらかが一致すればよい
-    if(fs!=="全状態"&&m.status!==fs)return false;
-    if(favOnly&&!m.fav)return false; // ← v1.2.34：♡お気に入り（名簿の絞り込み）
-    // ← v1.2.12：数字だけの入力が数値型で返ってきても.indexOf()で落ちないよう、S()で文字列にしてから検索する
-    if(kw&&S(m.name).indexOf(kw)<0&&S(m.note).indexOf(kw)<0&&S(m.hobby).indexOf(kw)<0&&S(m.destination).indexOf(kw)<0&&S(m.area).indexOf(kw)<0)return false;
-    return true;
-  });
+  var F=readFilters_();
+  var f=M.filter(function(m){return passFilters_(m,F,false);}); // ← v1.2.37：絞り込みの判定は、地図の人数の数え方と同じ関数を使う（丸の数と一覧の数を必ず合わせる）
   f.sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);}); // ← V4l：出没レーダーは最終更新日時が新しい順
   document.getElementById("mc").textContent=f.length+"名 表示中（全"+M.length+"名）";
   document.getElementById("ml").innerHTML=f.map(memberCardHTML).join("")||((favOnly&&!M.some(function(m){return m.fav;}))?'<div style="text-align:center;padding:40px 0;color:var(--text-ter);line-height:1.7"><i class="ti ti-heart" style="font-size:32px;display:block;margin-bottom:8px;color:#e74c3c"></i>お気に入りは、まだいません。<br>カードのハートを押すと、ここに集まります。</div>':'<div style="text-align:center;padding:40px 0;color:var(--text-ter)">条件に一致するメンバーが見つかりません</div>');
   attachNoteHistoryListeners_("ml"); // ← v1.2.13
   attachRadarPhotoListeners_("ml"); // ← v1.2.27
   hc();
+  updateAreaUI_(); // ← v1.2.37
 }
 
 // ♡お気に入り：名簿の絞り込み（専用の入口は、なくした）
