@@ -164,7 +164,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <div class="tabs">
   <button class="tab active" id="tb-r" onclick="go('r')"><i class="ti ti-radar"></i>出没レーダー<span class="new-dot" id="nd-r" role="img" aria-label="新着あり"></span></button>
   <button class="tab" id="tb-b" onclick="go('b')"><i class="ti ti-message-circle"></i>コルクボード<span class="new-dot" id="nd-b" role="img" aria-label="新着あり"></span></button>
-  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>View &amp; News<span class="new-dot" id="nd-g" role="img" aria-label="新着あり"></span></button>
+  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>View &amp; News</button>
   <button class="tab" id="tb-c" onclick="go('c')"><i class="ti ti-lock"></i>部室</button>
   <button class="tab" id="tb-a" onclick="go('a')"><i class="ti ti-shield-lock"></i>安心宣言</button>
 </div>
@@ -222,15 +222,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 
 <!-- コルクボード -->
 <div id="p-b" style="display:none">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-    <div style="display:flex;gap:6px">
+  <!-- v1.2.36：お知らせはコルクボードに合流（時間順の1つの一覧。管理者の投稿には「公式」の印） -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="pill active" id="pa" onclick="fPost('全')">全て</button>
+      <button class="pill" id="po" onclick="fPost('公式')">公式</button>
       <button class="pill" id="pb2" onclick="fPost('告知')">告知</button>
       <button class="pill" id="pn" onclick="fPost('つぶやき')">つぶやき</button>
     </div>
     <button onclick="openBoardModal()" style="background:#c9a96e;color:white;border:none;border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✍️ 投稿する</button>
   </div>
+  <div id="b-hint" style="display:none;background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6"><i class="ti ti-info-circle" style="margin-right:4px"></i>講演会・イベントなどの公式なお知らせです。コメントは登録済みの方ならどなたでもできます。</div>
   <div id="pl"></div>
+  <div style="text-align:right;margin:4px 0 12px">
+    <button onclick="openAnnouncePostModal()" style="background:none;border:1px solid var(--border);color:var(--text-ter);border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:inherit">🔑 管理者用：お知らせを投稿する</button>
+  </div>
 </div>
 
 <!-- 部室 -->
@@ -262,11 +268,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 
 <!-- View & News -->
 <div id="p-g" style="display:none">
-  <div class="seg" style="margin-bottom:14px">
-    <button id="gtb-photo" class="seg-btn on" aria-pressed="true" onclick="switchGalleryTab('photo')">📷 写真</button>
-    <button id="gtb-news" class="seg-btn" aria-pressed="false" onclick="switchGalleryTab('news')">📢 お知らせ<span class="new-dot" id="nd-gn" role="img" aria-label="新着あり"></span></button>
-  </div>
-
+  <!-- v1.2.36：「写真／お知らせ」の切り替えは無くした（お知らせはコルクボードの「公式」へ） -->
   <div id="g-photo">
     <div style="background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6">
       <i class="ti ti-info-circle" style="margin-right:4px"></i>登録済みの方なら誰でも投稿・閲覧できます（部活の写真は「部室」タブへ）。
@@ -284,15 +286,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div id="g_grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
   </div>
 
-  <div id="g-news" style="display:none">
-    <div style="background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6">
-      <i class="ti ti-info-circle" style="margin-right:4px"></i>講演会・イベントなどの公式なお知らせです。コメントは登録済みの方ならどなたでもできます。
-    </div>
-    <div style="text-align:right;margin-bottom:10px">
-      <button onclick="openAnnouncePostModal()" style="background:none;border:1px solid var(--border);color:var(--text-ter);border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:inherit">🔑 管理者用：投稿する</button>
-    </div>
-    <div id="an_list"></div>
-  </div>
 </div>
 
 <!-- お知らせ詳細・コメント（背景タップでも閉じる：v1.2.12） -->
@@ -1465,7 +1458,9 @@ function addPost(){
 
 // ← v1.2.13：コルクボードも「中身が先」に変更。上から ①カテゴリ ②タイトル・詳細・URL ③小さく名前・期・時間。
 function renderP(){
-  var h=P.filter(function(p){return pf==="全"||p.cat===pf;}).map(function(p){
+  var h=mergedBoardItems_().map(function(x){
+    if(x.kind==='n') return annCardHTML_(x.it); // ← v1.2.36：お知らせ（公式）
+    var p=x.it;
     var safeHref = safeUrl(p.url);
     var isNotice = (p.cat==="告知");
     var timeLine = S(p.time);
@@ -1491,13 +1486,15 @@ function renderP(){
         +'</div>'
       +'</div>'
     +'</div>';
-  }).join("")||'<div style="text-align:center;padding:32px;color:var(--text-ter)">まだ投稿がありません</div>';
+  }).join("")||'<div style="text-align:center;padding:32px;color:var(--text-ter)">'+(pf==="公式"?"まだお知らせはありません":"まだ投稿がありません")+'</div>';
   document.getElementById("pl").innerHTML=h;
 }
 
 function fPost(cat){
   pf=cat;
   document.getElementById("pa").className="pill"+(cat==="全"?" active":"");
+  document.getElementById("po").className="pill"+(cat==="公式"?" active":"");
+  document.getElementById("b-hint").style.display=(cat==="公式")?"block":"none";
   document.getElementById("pb2").className="pill"+(cat==="告知"?" active":"");
   document.getElementById("pn").className="pill"+(cat==="つぶやき"?" active":"");
   renderP();
@@ -1970,12 +1967,13 @@ function go(t){
   if(t==="b"){
     // ← V4j：一度でも読み込み済みのデータがあれば即表示し、体感速度を上げる。
     //   裏側では常に最新を取りに行き、届き次第静かに差し替える。
-    if(P.length>0) renderP();
+    if(P.length>0 || AN_LIST.length>0) renderP();
     loadBoardFromAPI();
+    loadAnnounceFromAPI(); // ← v1.2.36：お知らせも同じ一覧に合流させる
   }
   if(t==="c")renderClubs();
   if(t==="g"){
-    if(GALLERY_SUBTAB==='photo') loadGalleryFromAPI(); else loadAnnounceFromAPI();
+    loadGalleryFromAPI();
   }
   newOnShown_(); // ← v1.2.35：今開いた画面の新着の印を消す
 }
@@ -2048,17 +2046,10 @@ function loadBoardFromAPI(){
 var GALLERY_SUBTAB = 'photo';
 
 function switchGalleryTab(sub){
-  GALLERY_SUBTAB = sub;
-  document.getElementById('g-photo').style.display = sub==='photo' ? 'block' : 'none';
-  document.getElementById('g-news').style.display = sub==='news' ? 'block' : 'none';
-  ['photo','news'].forEach(function(s){
-    var b = document.getElementById('gtb-'+s);
-    b.className = 'seg-btn' + ((s===sub) ? ' on' : '');
-    b.setAttribute('aria-pressed', (s===sub) ? 'true' : 'false');
-  });
-  if(sub==='photo') loadGalleryFromAPI();
-  if(sub==='news') loadAnnounceFromAPI();
-  newOnShown_(); // ← v1.2.35
+  // v1.2.36：お知らせはコルクボードの「公式」に移った。古いリンク（#news など）から来た場合は、そこへ送る。
+  if(sub==='news'){ go('b'); fPost('公式'); return; }
+  GALLERY_SUBTAB = 'photo';
+  loadGalleryFromAPI();
 }
 
 // ===================================================
@@ -2069,37 +2060,71 @@ var AN_CURRENT_ID = null;
 var AN_CACHE = {};
 var AN_CURRENT_IMAGES = []; // ← v1.2.13：今開いているお知らせの画像（フルサイズが届くまではサムネイル品質）。拡大表示（ライトボックス）で参照する
 
+var AN_LIST = [];   // v1.2.36：お知らせの一覧（コルクボードの一覧に混ぜて出す）
 function loadAnnounceFromAPI(){
-  gasGet({action:'getAnnouncements'}, function(data){
-    var list = Array.isArray(data) ? data : [];
-    AN_CACHE = {};
-    list.forEach(function(a){ AN_CACHE[a.id] = a; });
-    renderAnnounceList(list);
-    newApplyNews_(data); // ← v1.2.35：通信に失敗した（配列でない）ときは判定しない
-  });
+  // 画面を覆う「読み込み中」は出さない（コルクボードと同じく、届き次第、静かに差し替える）
+  apiFetch('action=getAnnouncements')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!Array.isArray(data)) return;   // 通信に失敗した時などは、今の表示を維持する
+      AN_LIST = data;
+      AN_CACHE = {};
+      data.forEach(function(a){ AN_CACHE[a.id] = a; });
+      renderP();
+      newApplyNews_(data);
+    })
+    .catch(function(){});
 }
 
-function renderAnnounceList(list){
-  var el = document.getElementById('an_list');
-  if(!list.length){
-    el.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-ter)">まだお知らせはありません</div>';
-    return;
-  }
-  el.innerHTML = list.map(function(a){
-    var thumbHtml = (a.thumbnails||[]).map(safeImgSrc).filter(Boolean).map(function(t){
-      return '<img src="'+t+'" style="width:64px;height:64px;object-fit:cover;border-radius:6px;margin-right:6px">';
-    }).join('');
-    // ← v1.2.12：タイトル・詳細に数字だけを入力すると数値型で返り、.slice()で落ちて一覧全体が消えていた。S()で必ず文字列にする
-    var detailText = S(a.detail);
-    var preview = escHtmlLite(detailText.slice(0,60)) + (detailText.length>60?'…':'');
-    return '<div class="card" style="margin-bottom:10px;cursor:pointer" onclick="openAnnounceDetail(\''+escHtmlLite(a.id)+'\')">'
-      + '<div style="font-size:15px;font-weight:500;margin-bottom:4px">📢 '+escHtmlLite(a.title)+'</div>'
-      + '<div style="font-size:11px;color:var(--text-ter);margin-bottom:8px">'+escHtmlLite(a.time)+'</div>'
-      + (thumbHtml?'<div style="display:flex;margin-bottom:8px">'+thumbHtml+'</div>':'')
-      + '<div style="font-size:13px;color:var(--text-sub)">'+preview+'</div>'
-      + '</div>';
+// v1.2.36：コルクボードのカードと同じ並びに出す、お知らせ（公式）のカード
+function annCardHTML_(a){
+  var thumbHtml = (a.thumbnails||[]).map(safeImgSrc).filter(Boolean).map(function(t){
+    return '<img src="'+t+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:6px;margin-right:6px">';
   }).join('');
+  var detailText = S(a.detail);
+  var preview = escHtmlLite(detailText.slice(0,60)) + (detailText.length>60?'…':'');
+  return '<div class="card" role="button" tabindex="0" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;border-left:6px solid var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer" onclick="openAnnounceDetail(\''+escHtmlLite(a.id)+'\')" onkeydown="if(event.key===\'Enter\')openAnnounceDetail(\''+escHtmlLite(a.id)+'\')">'
+    +'<div style="display:flex;align-items:center;gap:8px">'
+      +'<span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--blue);color:#fff">📢 公式</span>'
+      +'<span style="font-size:10px;color:var(--text-ter)">'+escHtmlLite(S(a.time))+'</span>'
+    +'</div>'
+    +'<div style="font-size:18px;font-weight:700;line-height:1.4;overflow-wrap:anywhere">'+escHtmlLite(S(a.title))+'</div>'
+    +(thumbHtml?'<div style="display:flex">'+thumbHtml+'</div>':'')
+    +'<div style="font-size:13px;color:var(--text-sub);line-height:1.6;overflow-wrap:anywhere">'+preview+'</div>'
+  +'</div>';
 }
+
+// v1.2.36：コルクボードとお知らせを、新しい順の1つの流れにする。
+//   コルクボードの時刻は「月/日 時:分」（年なし）、お知らせは「年/月/日 時:分」。サーバーがts（ミリ秒）を返せばそれを使い、
+//   無い間は文字列から割り出す（新しい順に届くので、月日が前より大きくなったら去年に入ったと数える）。
+function tsList_(items){
+  var year = new Date().getFullYear(), prevM = null, prevD = null;
+  return items.map(function(it){
+    if(typeof it.ts === 'number') return it.ts;
+    var tm = S(it.time).trim(), m = /^(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})$/.exec(tm);
+    if(m) return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]).getTime();
+    m = /^(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})$/.exec(tm);
+    if(!m) return 0;
+    var mo = +m[1], d = +m[2];
+    if(prevM !== null && (mo > prevM || (mo === prevM && d > prevD))) year--;
+    prevM = mo; prevD = d;
+    return new Date(year, mo-1, d, +m[3], +m[4]).getTime();
+  });
+}
+function mergedBoardItems_(){
+  var bt = tsList_(P), nt = tsList_(AN_LIST), all = [];
+  if(pf !== '公式'){
+    P.forEach(function(p, i){ if(pf === '全' || p.cat === pf) all.push({kind:'b', ts:bt[i], it:p}); });
+  }
+  if(pf === '全' || pf === '公式'){
+    AN_LIST.forEach(function(a, i){ all.push({kind:'n', ts:nt[i], it:a}); });
+  }
+  all.forEach(function(x, i){ x.i = i; });
+  all.sort(function(a, b){ return (b.ts - a.ts) || ((a.kind === 'n' ? 0 : 1) - (b.kind === 'n' ? 0 : 1)) || (a.i - b.i); });
+  return all;
+}
+
+// v1.2.36：renderAnnounceList は廃止（お知らせの一覧は、コルクボードの renderP が出す）
 
 function openAnnounceDetail(id){
   var a = AN_CACHE[id];
@@ -3855,14 +3880,12 @@ function newSave_(o){ try{ localStorage.setItem(NEW_SEEN_KEY, JSON.stringify(o))
 
 function newPaint_(){
   function set(id, on){ var el = document.getElementById(id); if(el) el.className = 'new-dot' + (on ? ' on' : ''); }
-  set('nd-b', NEW_STATE.b);
-  set('nd-g', NEW_STATE.n); set('nd-gn', NEW_STATE.n);
+  set('nd-b', NEW_STATE.b || NEW_STATE.n);   // v1.2.36：コルクボードとお知らせは1つの一覧なので、点も1か所
   set('nd-r', NEW_STATE.f); set('nd-rf', NEW_STATE.f);
 }
 function newShown_(el){ return !!el && el.style.display === 'block'; }
 function newViewing_(feed){
-  if(feed === 'b') return newShown_(document.getElementById('p-b'));
-  if(feed === 'n') return newShown_(document.getElementById('p-g')) && GALLERY_SUBTAB === 'news';
+  if(feed === 'b' || feed === 'n') return newShown_(document.getElementById('p-b'));   // v1.2.36：お知らせはコルクボードの一覧に合流
   if(feed === 'f') return newShown_(document.getElementById('p-r')) && newShown_(document.getElementById('r-foot'));
   return false;
 }
@@ -3932,7 +3955,7 @@ var hash=window.location.hash;
 if(hash==="#board")go("b");
 else if(hash==="#club")go("c");
 else if(hash==="#gallery")go("g");
-else if(hash==="#news"){ go("g"); switchGalleryTab("news"); } // ← v1.2.12：register.htmlの「View & News」リンクから、お知らせのサブタブを直接開く
+else if(hash==="#news"){ go("b"); fPost("公式"); } // ← v1.2.36：register.htmlの「View & News」リンクは、コルクボードの「公式」を開く（お知らせが合流したため）
 else if(hash==="#fav"){ go("r"); FAV_ONLY_PENDING=true; } // ← v1.2.34：お気に入りの入口は、名簿の♡に変わった
 else if(hash==="#anshin")go("a");
 else if(hash==="#radar")go("r");
