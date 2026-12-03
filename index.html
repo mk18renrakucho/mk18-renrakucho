@@ -1313,6 +1313,7 @@ function doUpdate(){
   btn.disabled=true;btn.textContent="更新中...";
   var params={
     action:"updateStatus",
+    uid:getMyUid(), // ← v1.2.34：写真つきはPOSTで送るため、登録証を自分で付ける（写真なしの通信は、自動で付く）
     area:document.getElementById("ue").value.trim(),
     status:document.getElementById("us").value,
     homecoming:getHomecomingValue_(),
