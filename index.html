@@ -32,6 +32,9 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#F0F2F5;min-h
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:12px 14px;border:none;background:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px;border-bottom:2px solid transparent;color:var(--text-sub);font-family:inherit;transition:all 0.15s;white-space:nowrap}
 .tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+/* v1.2.35：新着の印（小さな赤い点だけ。数字は出さない）。見たら消える */
+.new-dot{display:none;width:8px;height:8px;border-radius:50%;background:#d93025;box-shadow:0 0 0 1.5px #fff;margin-left:3px;flex:0 0 auto}
+.new-dot.on{display:inline-block}
 .content{flex:1;padding:12px;overflow-y:auto}
 .card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
 .badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap}
@@ -159,9 +162,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 </div>
 
 <div class="tabs">
-  <button class="tab active" id="tb-r" onclick="go('r')"><i class="ti ti-radar"></i>出没レーダー</button>
-  <button class="tab" id="tb-b" onclick="go('b')"><i class="ti ti-message-circle"></i>コルクボード</button>
-  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>View &amp; News</button>
+  <button class="tab active" id="tb-r" onclick="go('r')"><i class="ti ti-radar"></i>出没レーダー<span class="new-dot" id="nd-r" role="img" aria-label="新着あり"></span></button>
+  <button class="tab" id="tb-b" onclick="go('b')"><i class="ti ti-message-circle"></i>コルクボード<span class="new-dot" id="nd-b" role="img" aria-label="新着あり"></span></button>
+  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>View &amp; News<span class="new-dot" id="nd-g" role="img" aria-label="新着あり"></span></button>
   <button class="tab" id="tb-c" onclick="go('c')"><i class="ti ti-lock"></i>部室</button>
   <button class="tab" id="tb-a" onclick="go('a')"><i class="ti ti-shield-lock"></i>安心宣言</button>
 </div>
@@ -173,7 +176,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <!-- v1.2.16：出没／足跡 の切り替え（View & News の「写真／お知らせ」と同じ形） -->
   <div class="seg" style="margin-bottom:12px">
     <button id="rtb-radar" class="seg-btn on" aria-pressed="true" onclick="switchRadarTab('radar')">出没</button>
-    <button id="rtb-foot" class="seg-btn" aria-pressed="false" onclick="switchRadarTab('foot')">足跡</button>
+    <button id="rtb-foot" class="seg-btn" aria-pressed="false" onclick="switchRadarTab('foot')">足跡<span class="new-dot" id="nd-rf" role="img" aria-label="新着あり"></span></button>
   </div>
   <div id="r-radar">
   <div class="search-wrap">
@@ -261,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <div id="p-g" style="display:none">
   <div class="seg" style="margin-bottom:14px">
     <button id="gtb-photo" class="seg-btn on" aria-pressed="true" onclick="switchGalleryTab('photo')">📷 写真</button>
-    <button id="gtb-news" class="seg-btn" aria-pressed="false" onclick="switchGalleryTab('news')">📢 お知らせ</button>
+    <button id="gtb-news" class="seg-btn" aria-pressed="false" onclick="switchGalleryTab('news')">📢 お知らせ<span class="new-dot" id="nd-gn" role="img" aria-label="新着あり"></span></button>
   </div>
 
   <div id="g-photo">
@@ -1974,6 +1977,7 @@ function go(t){
   if(t==="g"){
     if(GALLERY_SUBTAB==='photo') loadGalleryFromAPI(); else loadAnnounceFromAPI();
   }
+  newOnShown_(); // ← v1.2.35：今開いた画面の新着の印を消す
 }
 
 function loadFromAPI(){
@@ -2029,7 +2033,7 @@ function loadBoardFromAPI(){
   }
   apiFetch("action=getBoard")
     .then(function(r){return r.json();})
-    .then(function(data){P=Array.isArray(data)?data:[];renderP();})
+    .then(function(data){P=Array.isArray(data)?data:[];renderP();newApplyBoard_(data);})
     .catch(function(){
       if(P.length===0){
         document.getElementById("pl").innerHTML='<div style="text-align:center;padding:20px;color:var(--text-ter)">読み込みに失敗しました。</div>';
@@ -2054,6 +2058,7 @@ function switchGalleryTab(sub){
   });
   if(sub==='photo') loadGalleryFromAPI();
   if(sub==='news') loadAnnounceFromAPI();
+  newOnShown_(); // ← v1.2.35
 }
 
 // ===================================================
@@ -2070,6 +2075,7 @@ function loadAnnounceFromAPI(){
     AN_CACHE = {};
     list.forEach(function(a){ AN_CACHE[a.id] = a; });
     renderAnnounceList(list);
+    newApplyNews_(data); // ← v1.2.35：通信に失敗した（配列でない）ときは判定しない
   });
 }
 
@@ -2493,6 +2499,7 @@ function switchRadarTab(sub){
     b.setAttribute('aria-pressed', (s===sub) ? 'true' : 'false');
   });
   if(sub==='foot') loadFootprints();
+  newOnShown_(); // ← v1.2.35
 }
 
 function renderFootprintAuthNeeded_(){
@@ -2528,6 +2535,7 @@ function loadFootprints(){
       fpPeriod = '全期'; fpPlace = '全場所';
       renderFootprintFilters_();
       renderFootprints();
+      newApplyFoot_(FP); // ← v1.2.35
     })
     .catch(function(){
       if(FP.length === 0) listEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-ter)">読み込みに失敗しました</div>';
@@ -3074,9 +3082,9 @@ function doWithdraw_(){
     });
 }
 
-// 4. 端末の後始末（登録証・一覧の控え・書きかけの足跡・失敗の記録・送信待ちの投稿）
+// 4. 端末の後始末（登録証・一覧の控え・書きかけの足跡・失敗の記録・新着の印の控え・送信待ちの投稿）
 function wdCleanDevice_(){
-  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog'].forEach(function(k){
+  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog', 'mk18_seen_v1'].forEach(function(k){
     try{ localStorage.removeItem(k); }catch(e){}
   });
   try{ FP_OB_MEM = {}; }catch(e){}
@@ -3829,6 +3837,97 @@ if('serviceWorker' in navigator){
   setInterval(fpMaybeReload_, 20000);
 }
 
+// ===================================================
+// v1.2.35：新着の印（アプリ内だけ。LINEは使わない）
+// 「どこまで見たか」は、この端末のlocalStorageにだけ持つ（サーバー・シートは変えない）。
+//   b=コルクボード／n=お知らせ／f=足跡。各一覧について、見た投稿の目印（ID）を最大500件持つ。
+//   ・初めて開いたときは、今あるものを「見た」ことにする（過去の投稿が全部、新着にならない）
+//   ・自分の投稿では点かない／その画面を開いている間に届いたものも点かない
+// ===================================================
+var NEW_SEEN_KEY = 'mk18_seen_v1';
+var NEW_CAP = 500;
+var NEW_STATE = {b:false, n:false, f:false};
+var NEW_LAST = {b:null, n:null, f:null};   // 直近に取れた一覧の目印（[{k, own}]）
+var NEW_BG_AT = 0;
+
+function newLoad_(){ try{ var o = JSON.parse(localStorage.getItem(NEW_SEEN_KEY) || 'null'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+function newSave_(o){ try{ localStorage.setItem(NEW_SEEN_KEY, JSON.stringify(o)); }catch(e){} }
+
+function newPaint_(){
+  function set(id, on){ var el = document.getElementById(id); if(el) el.className = 'new-dot' + (on ? ' on' : ''); }
+  set('nd-b', NEW_STATE.b);
+  set('nd-g', NEW_STATE.n); set('nd-gn', NEW_STATE.n);
+  set('nd-r', NEW_STATE.f); set('nd-rf', NEW_STATE.f);
+}
+function newShown_(el){ return !!el && el.style.display === 'block'; }
+function newViewing_(feed){
+  if(feed === 'b') return newShown_(document.getElementById('p-b'));
+  if(feed === 'n') return newShown_(document.getElementById('p-g')) && GALLERY_SUBTAB === 'news';
+  if(feed === 'f') return newShown_(document.getElementById('p-r')) && newShown_(document.getElementById('r-foot'));
+  return false;
+}
+// いま開いている画面の分を「見た」ことにする
+function newMarkSeen_(feed){
+  var items = NEW_LAST[feed];
+  if(!items) { NEW_STATE[feed] = false; newPaint_(); return; }
+  var seen = newLoad_();
+  var cur = items.map(function(x){ return x.k; });
+  var have = {}; cur.forEach(function(k){ have[k] = 1; });
+  var old = Array.isArray(seen[feed]) ? seen[feed] : [];
+  seen[feed] = cur.concat(old.filter(function(k){ return !have[k]; })).slice(0, Math.max(NEW_CAP, cur.length));
+  newSave_(seen);
+  NEW_STATE[feed] = false;
+  newPaint_();
+}
+function newOnShown_(){ ['b','n','f'].forEach(function(f){ if(newViewing_(f)) newMarkSeen_(f); }); }
+
+function newApply_(feed, items){
+  NEW_LAST[feed] = items;
+  var seen = newLoad_();
+  if(!Array.isArray(seen[feed])){            // 初回：今あるものを基準にする（点は付けない）
+    newMarkSeen_(feed);
+    return;
+  }
+  if(newViewing_(feed)){ newMarkSeen_(feed); return; }   // 開いている画面に届いたものは、見たことにする
+  var has = {}; seen[feed].forEach(function(k){ has[k] = 1; });
+  NEW_STATE[feed] = items.some(function(x){ return !x.own && !has[x.k]; });
+  newPaint_();
+}
+function newIsMe_(name, period){
+  if(!MY_CARD || !MY_CARD.name) return false;
+  if(S(name).trim() !== MY_CARD.name) return false;
+  return !S(period).trim() || S(period).trim() === MY_CARD.period;
+}
+function newApplyBoard_(list){
+  if(!Array.isArray(list)) return;
+  newApply_('b', list.map(function(p){
+    return { k: S(p.id) || [S(p.author), S(p.time), S(p.title), S(p.cat)].join('|'), own: newIsMe_(p.author, p.period) };
+  }));
+}
+function newApplyNews_(list){
+  if(!Array.isArray(list)) return;
+  newApply_('n', list.map(function(a){ return { k: S(a.id) || [S(a.title), S(a.time)].join('|'), own: false }; }));
+}
+function newApplyFoot_(list){
+  if(!Array.isArray(list)) return;
+  newApply_('f', list.map(function(p){ return { k: S(p.postId), own: newIsMe_(p.name, p.period) }; }));
+}
+
+// 画面を開く前にも、裏で3つの一覧を見に行って点を付ける（登録証がある端末だけ。1分に1回まで。画面表示は変えない）
+function newBackgroundCheck_(){
+  var uid = getMyUid();
+  if(!uid) return;
+  var now = Date.now();
+  if(now - NEW_BG_AT < 60000) return;
+  NEW_BG_AT = now;
+  apiFetch('action=getBoard').then(function(r){ return r.json(); }).then(function(d){ newApplyBoard_(d); }).catch(function(){});
+  apiFetch('action=getAnnouncements').then(function(r){ return r.json(); }).then(function(d){ newApplyNews_(d); }).catch(function(){});
+  apiFetch('action=getFootprints&uid=' + encodeURIComponent(uid)).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.success && Array.isArray(d.posts)) newApplyFoot_(d.posts);
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) newBackgroundCheck_(); });
+
 var hash=window.location.hash;
 if(hash==="#board")go("b");
 else if(hash==="#club")go("c");
@@ -3842,6 +3941,7 @@ else go("r");
 
 loadFromAPI();
 loadMyCard();
+setTimeout(newBackgroundCheck_, 2500); // ← v1.2.35：新着の印（自分のカードが読めた後に判定する）
 setTimeout(fpOnStart_, 1500); // ← v1.2.29：送れていない足跡があれば自動で送る
 </script>
 </body>
