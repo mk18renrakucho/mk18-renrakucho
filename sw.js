@@ -17,7 +17,13 @@
 // v1.2.29：足跡の投稿の通信エラー対策（index_full.html・footprints.gs・Code_full.gs）。保存の名前を更新。
 // v1.2.30：足跡の写真の加工の見直し・失敗画面の文言・新しい版の自動読み込み直し（index_full.html・Code_full.gs）。保存の名前を更新。
 // v1.2.31：本人による退会（安心宣言【5】の「退会する」。index_full.html・Code_full.gs・withdraw.gs）。welcome.htmlの規約⑤の文言を更新。保存の名前を更新。
-const CACHE_NAME = 'mk18-v1.2.31';
+// v1.2.32：安心宣言の文言の更新（index_full.html・welcome.html・register.html）。保存の名前を更新。
+// v1.2.33：投稿の「非表示」（Code_full.gs・footprints.gs・withdraw.gs。画面の変更なし）。保存の名前を更新。
+// v1.2.34：登録証があれば4桁を聞かない・お気に入りを名簿の♡絞り込みに・お知らせのコメントを足跡と同じ方式に（index_full.html・Code_full.gs・withdraw.gs）。保存の名前を更新。
+// v1.2.35：新着の印（小さな赤い点。index_full.html）。保存の名前を更新。
+// v1.2.36：コルクボードとお知らせを時間順の1つの一覧に（お知らせには「公式」の印。index_full.html）。保存の名前を更新。
+// v1.2.37：北高生マップ（名簿のエリア絞り込みを、丸の大きさで人数を見せる地図に。index_full.html）。あわせて welcome.html・sw.js・index_full.html のフッターと FP_APP_VERSION・Code_full.gs の版数を揃えた。保存の名前を更新。
+const CACHE_NAME = 'mk18-v1.2.37';
 const STATIC_ASSETS = [
   '/mk18-renrakucho/',
   '/mk18-renrakucho/index.html',
