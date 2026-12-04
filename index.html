@@ -85,6 +85,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .search-wrap input{padding-left:32px}
 .filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .filter-sel{font-size:12px;padding:5px 8px;flex:1 1 auto;min-width:70px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--text)}
+/* v1.2.39：部活・エリア・状態の3つは横一列。選んだ項目だけ、大きく・濃く・太く残す */
+.filter-row{display:flex;gap:6px;flex:1 1 100%;align-items:center;min-width:0}
+.filter-row .filter-sel{flex:1 1 0;min-width:0}
+.filter-sel.on{min-height:44px;font-size:14px;font-weight:700;background:var(--blue-mid);color:var(--white);border:2px solid var(--blue)}
+.filter-sel.on option{color:var(--text);background:var(--white);font-weight:400}
+.area-wrap{display:flex;flex:1 1 0;min-width:0;align-items:center;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);overflow:hidden}
+.area-wrap .area-btn{flex:1 1 auto;min-width:0;border:none;background:transparent;border-radius:0;padding:5px 8px;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+.area-wrap.on{background:var(--blue-mid);border:2px solid var(--blue);min-height:44px}
+.area-wrap.on{flex:1.6 1 0}
+.area-wrap.on .area-btn{color:var(--white);font-weight:700;font-size:14px;min-height:40px;white-space:normal;line-height:1.2;text-align:center;justify-content:center;padding:4px 2px}
+.area-x{display:none;width:40px;min-height:40px;flex:0 0 40px;align-items:center;justify-content:center;border:none;border-left:1px solid rgba(255,255,255,.5);background:transparent;color:var(--white);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;padding:0}
+.area-wrap.on .area-x{display:flex}
 .member-card{transition:border-color 0.15s}
 .member-card:hover{border-color:var(--blue-mid)}
 .auth-card{background:var(--blue-light);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center}
@@ -198,11 +210,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
   <div id="period-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;overflow-x:auto;padding-bottom:2px"></div>
   <div class="filters">
+    <div class="filter-row">
     <select class="filter-sel" id="fc" onchange="renderM()"><option>全部活</option></select>
     <!-- v1.2.37：エリアの絞り込みは、地図（丸）で選ぶ形に。選んだ値の持ち主は、これまでどおり下の隠した選択欄（fa） -->
     <select id="fa" onchange="renderM()" style="display:none" aria-hidden="true" tabindex="-1"><option>全エリア</option></select>
-    <button type="button" class="filter-sel area-btn" id="area-btn" aria-expanded="false" aria-controls="area-panel" onclick="toggleAreaPanel()">📍 全エリア ▾</button>
+    <div class="area-wrap" id="area-wrap"><button type="button" class="area-btn" id="area-btn" aria-expanded="false" aria-controls="area-panel" onclick="toggleAreaPanel()">📍 全エリア ▾</button><button type="button" class="area-x" id="area-x" aria-label="エリアの絞り込みを解除" onclick="pickArea('全エリア')">✕</button></div>
     <select class="filter-sel" id="fs" onchange="renderM()"><option>全状態</option><option>帰省中</option><option>帰省予定</option><option>出没中</option><option>出没予定</option><option>在住</option></select>
+    </div>
   <button type="button" class="fav-chip" id="fav-chip" aria-pressed="false" onclick="toggleFavOnly()">♡ お気に入り</button>
   </div>
   <div id="area-panel" class="area-panel" style="display:none" role="region" aria-label="エリアの地図">
@@ -688,7 +702,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.38　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.39　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -1084,8 +1098,12 @@ function renderAreaPanel_(){
 }
 function updateAreaUI_(){
   var fa=document.getElementById("fa").value, btn=document.getElementById("area-btn");
-  btn.textContent="📍 "+fa+" ▾";
-  btn.className="filter-sel area-btn"+(fa!=="全エリア"?" on":"");
+  if(fa==="全エリア"){ btn.textContent="📍 全エリア ▾"; }
+  else { var pi=fa.indexOf("（"); // 選んでいるときは名前だけ（右の✕で解除）。「愛媛（松山以外）」は、かっこの前で改行する
+    btn.innerHTML = '<span>'+(pi>0 ? (escHtmlLite(fa.slice(0,pi))+'<br><span style="font-size:12px">'+escHtmlLite(fa.slice(pi).replace(/[（）]/g,""))+'</span>') : escHtmlLite(fa))+'</span>'; }
+  document.getElementById("area-wrap").className="area-wrap"+(fa!=="全エリア"?" on":"");
+  // v1.2.39：部活・状態も、選んでいるときだけ「選択中」の見た目にする
+  [["fc","全部活"],["fs","全状態"]].forEach(function(x){ var e=document.getElementById(x[0]); if(e) e.className="filter-sel"+(e.value!==x[1]?" on":""); });
   if(document.getElementById("area-panel").style.display!=="none") renderAreaPanel_();
 }
 function closeAreaPanel_(){
@@ -3350,7 +3368,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.38';
+var FP_APP_VERSION = 'v1.2.39';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
