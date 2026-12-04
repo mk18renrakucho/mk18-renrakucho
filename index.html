@@ -35,13 +35,13 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#F0F2F5;min-h
 /* v1.2.35：新着の印（小さな赤い点だけ。数字は出さない）。見たら消える */
 .new-dot{display:none;width:8px;height:8px;border-radius:50%;background:#d93025;box-shadow:0 0 0 1.5px #fff;margin-left:3px;flex:0 0 auto}
 .new-dot.on{display:inline-block}
-/* v1.2.37：エリアの地図（丸の大きさ＝その場所の人数。名前は出さず数だけ。色はアプリの茶色。金色は書き込みボタン専用のため使わない） */
+/* v1.2.37→v1.2.38：エリアの地図（丸は地図の位置に置く。丸の大きさ＝その場所の人数。名前は出さず数だけ。色はアプリの茶色。金色は書き込みボタン専用のため使わない） */
 .area-btn{text-align:left;cursor:pointer;font-family:inherit;min-height:34px;display:flex;align-items:center;white-space:nowrap}
 .area-btn.on{background:var(--blue-mid);border-color:var(--blue-mid);color:var(--white);font-weight:700}
 .area-panel{background:var(--blue-light);border:1px solid var(--border);border-radius:var(--radius);padding:14px 10px;margin-bottom:10px}
 .area-lead{font-size:13px;font-weight:700;color:var(--blue);text-align:center;margin-bottom:10px}
-.area-bubbles{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 8px}
-.area-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px}
+.area-bubbles{position:relative;width:100%}
+.area-item{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px}
 .area-bubble{border-radius:50%;border:2px solid var(--blue-mid);background:var(--white);color:var(--blue);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0}
 .area-bubble.on{background:var(--blue-mid);color:var(--white)}
 .area-bubble:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -688,7 +688,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.37　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.38　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -1030,15 +1030,55 @@ function areaCounts_(){
   names.sort(function(a,b){ var ia=AREA_ORDER.indexOf(a), ib=AREA_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
   return {counts:counts, names:names};
 }
+// v1.2.38：丸を、日本地図のおおよその位置に置く（左上が北西。松山は左下寄り）。位置は[横%,縦%]の固定。
+//   丸と名前が重なったら押し広げて、枠の外には出さない。一覧に無い古いエリア名は、いちばん下の段に並べる。
+var AREA_POS = {"北海道・東北":[80,9],"関東":[76,30],"名古屋・東海":[58,37],"関西":[43,47],"広島":[20,44],"福岡":[7,63],"九州":[12,82],
+                "香川":[44,62],"徳島":[60,68],"高知":[42,80],"松山":[26,66],"愛媛（松山以外）":[19,76],"海外":[88,90],"その他":[70,90]};
+function areaLayout_(list,W){
+  var H=Math.round(W*(W<320?1.9:1.4)), max=1, i, j;   // 狭い画面では縦に余裕を持たせる
+ 
+  list.forEach(function(it){ if(it.c>max) max=it.c; });
+  var DMAX=Math.max(54,Math.min(72,Math.round(W*0.19)));   // 丸の最大は画面の幅に合わせる（最小44pxは指で押せる大きさ）
+  var unk=list.filter(function(it){return !AREA_POS[it.a];}), ui=0;
+  var P=list.map(function(it){
+    var pos=AREA_POS[it.a]; if(!pos){ ui++; pos=[ui/(unk.length+1)*100,97]; }
+    var d=44+Math.round(Math.sqrt(it.c/max)*(DMAX-44)), w=Math.max(d,64)+4;
+    var lines=Math.max(1,Math.ceil(String(it.a).length*11/(w-4))), lh=lines*14+3;   // 名前の高さ（長い名前は2行になる）
+    return {a:it.a,c:it.c,d:d,r:d/2,w:w,h:d+lh+4,lh:lh,ax:pos[0]/100*W,ay:pos[1]/100*H,x:pos[0]/100*W,y:pos[1]/100*H};
+  });
+  for(var it2=0;it2<800;it2++){
+    var moved=0;
+    for(i=0;i<P.length;i++)for(j=i+1;j<P.length;j++){
+      var A=P[i],B=P[j], ay=A.y-A.r+A.h/2, by=B.y-B.r+B.h/2;
+      var ox=(A.w+B.w)/2-Math.abs(B.x-A.x), oy=(A.h+B.h)/2-Math.abs(by-ay);
+      if(ox>0&&oy>0){
+        if(oy<ox*2){ var sy=(by>=ay?1:-1)*oy/2; A.y-=sy; B.y+=sy; }
+        else { var sx=(B.x>=A.x?1:-1)*ox/2; A.x-=sx; B.x+=sx; }
+        moved=1;
+      }
+    }
+    P.forEach(function(p){
+      p.x+=(p.ax-p.x)*0.003; p.y+=(p.ay-p.y)*0.003;     // 元の位置へ少し引き戻す
+      p.x=Math.max(p.w/2,Math.min(W-p.w/2,p.x)); p.y=Math.max(p.r+2,Math.min(H-p.d-p.lh-6+p.r,p.y));
+    });
+    if(!moved&&it2>30) break;
+  }
+  var top=1e9,bot=0;   // 人の少ない条件のときは、空いた上下を詰める（相対的な位置は変えない）
+  P.forEach(function(p){ top=Math.min(top,p.y-p.r); bot=Math.max(bot,p.y-p.r+p.d+p.lh+3); });
+  if(!P.length){ top=0; bot=0; }
+  P.forEach(function(p){ p.y-=top-4; });
+  return {H:Math.round(bot-top+8),P:P};
+}
 function renderAreaPanel_(){
-  var r=areaCounts_(), fa=document.getElementById("fa").value, max=1;
-  r.names.forEach(function(a){ if(r.counts[a]>max) max=r.counts[a]; });
+  var r=areaCounts_(), fa=document.getElementById("fa").value, box=document.getElementById("area-bubbles");
   document.getElementById("area-lead").textContent = r.names.length ? ('北高の仲間は、いま'+r.names.length+'か所に散らばっています') : '条件に合う人は、まだいません';
-  document.getElementById("area-bubbles").innerHTML = r.names.map(function(a){
-    var c=r.counts[a], d=44+Math.round(Math.sqrt(c/max)*48);   // 最小44px（指で押せる大きさ）〜最大92px
-    return '<div class="area-item">'
-      +'<button type="button" class="area-bubble'+(a===fa?' on':'')+'" data-area="'+escHtmlLite(a)+'" style="width:'+d+'px;height:'+d+'px" aria-label="'+escHtmlLite(a)+' '+c+'名" aria-pressed="'+(a===fa?'true':'false')+'">'+c+'</button>'
-      +'<span class="area-name">'+escHtmlLite(a)+'</span></div>';
+  var W=Math.max(280,box.clientWidth||320);
+  var L=areaLayout_(r.names.map(function(a){return {a:a,c:r.counts[a]};}),W);
+  box.style.height=L.H+'px';
+  box.innerHTML = L.P.map(function(p){
+    return '<div class="area-item" style="width:'+p.w+'px;left:'+Math.round(p.x-p.w/2)+'px;top:'+Math.round(p.y-p.r)+'px">'
+      +'<button type="button" class="area-bubble'+(p.a===fa?' on':'')+'" data-area="'+escHtmlLite(p.a)+'" style="width:'+p.d+'px;height:'+p.d+'px" aria-label="'+escHtmlLite(p.a)+' '+p.c+'名" aria-pressed="'+(p.a===fa?'true':'false')+'">'+p.c+'</button>'
+      +'<span class="area-name">'+escHtmlLite(p.a)+'</span></div>';
   }).join("");
   document.getElementById("area-reset").style.display = (fa!=="全エリア") ? "inline-block" : "none";
 }
@@ -3310,7 +3350,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.37';
+var FP_APP_VERSION = 'v1.2.38';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
