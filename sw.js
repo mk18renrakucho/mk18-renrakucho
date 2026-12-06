@@ -26,7 +26,8 @@
 // v1.2.38：エリアの地図（丸を日本地図のおおよその位置に置く。index_full.html）。保存の名前を更新。
 // v1.2.39：部活・エリア・状態の3つを横一列にし、選んだ項目だけ濃く表示（index_full.html）。あわせて welcome.html・register.html・sw.js・index_full.html の版数を揃えた。保存の名前を更新。
 // v1.2.40：入口の文言（register・welcome）と安心宣言（index_full）の食い違いを解消。4桁の注意・同意範囲・削除権限・招待コードの記録・「管理者」への表記統一。あわせて4ファイルの版数を揃えた。さらに同じ未デプロイ版に、書き込み口を右下の「＋書く」の1つに集約・出没の絞り込みを畳む・コルクボードの並びを「全て・告知・つぶやき・公式」に・タブ名「View & News」を「写真館」に（index_full.html）、「お知らせを投稿する」を「みんなに知らせる」に直し（公式のお知らせは管理者の投稿だけを指す。index_full.html・register.html）、公式お知らせの案内の言い方を合わせた。保存の名前を更新。
-const CACHE_NAME = 'mk18-v1.2.40';
+// v1.2.41：出没の絞り込みを、v1.2.39までの「常に見せる」形に戻した（index_full.html。v1.2.40の「畳む」は取りやめ）。あわせて4ファイルの版数を揃えた（welcome.htmlはv1.2.37のままだったため、表記のみ更新）。保存の名前を更新。
+const CACHE_NAME = 'mk18-v1.2.41';
 const STATIC_ASSETS = [
   '/mk18-renrakucho/',
   '/mk18-renrakucho/index.html',
