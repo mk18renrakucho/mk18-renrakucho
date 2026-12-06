@@ -175,7 +175,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .filter-toggle.on{background:var(--blue-mid);border-color:var(--blue);color:var(--white)}
 .filter-n{display:inline-block;margin-left:4px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--white);color:var(--blue-mid);font-size:12px;line-height:18px;text-align:center}
 .filter-toggle:not(.on) .filter-n{display:none}
-.filter-box{background:var(--gray);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:10px}
+.filter-box{background:none;border:none;border-radius:0;padding:0;margin-bottom:0} /* v1.2.41：箱の見た目は付けない */
 .filter-sum{align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-sub);margin:-4px 0 10px}
 .filter-sum button{font-family:inherit;font-size:12px;border:none;background:none;color:var(--blue-mid);text-decoration:underline;cursor:pointer;padding:6px 4px}
 .filter-done{width:100%;min-height:44px;margin-top:6px;font-family:inherit;font-size:14px;font-weight:700;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--text);cursor:pointer}
@@ -234,10 +234,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
       <i class="ti ti-search"></i>
       <input type="text" id="kw" placeholder="名前・趣味・ひとことで検索" oninput="renderM()">
     </div>
-    <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-box" onclick="toggleFilterBox_()">絞り込み<span class="filter-n" id="filter-n"></span></button>
+    <button type="button" class="filter-toggle" id="filter-toggle" style="display:none" aria-expanded="false" aria-controls="filter-box" onclick="toggleFilterBox_()">絞り込み<span class="filter-n" id="filter-n"></span></button>
   </div>
-  <div class="filter-sum" id="filter-sum" style="display:none"><span id="filter-sum-text"></span><button type="button" onclick="clearAllFilters_()">すべて解除</button></div>
-  <div class="filter-box" id="filter-box" style="display:none">
+  <div class="filter-sum" id="filter-sum" style="display:none !important"><span id="filter-sum-text"></span><button type="button" onclick="clearAllFilters_()">すべて解除</button></div>
+  <div class="filter-box" id="filter-box" style="display:block"><!-- v1.2.41：常に見せる（v1.2.39の見え方に戻した） -->
   <div id="period-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;overflow-x:auto;padding-bottom:2px"></div>
   <div class="filters">
     <div class="filter-row">
@@ -254,7 +254,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div class="area-bubbles" id="area-bubbles"></div>
     <div class="area-foot"><span>丸を押すと、その場所に絞ります</span><button type="button" class="area-reset" id="area-reset" onclick="pickArea('全エリア')">全エリアに戻す</button></div>
   </div>
-  <button type="button" class="filter-done" onclick="toggleFilterBox_()">この条件で見る</button>
+  <button type="button" class="filter-done" style="display:none" onclick="toggleFilterBox_()">この条件で見る</button>
   </div><!-- /filter-box -->
   <div id="loading-msg" style="text-align:center;padding:20px;color:var(--text-sub);font-size:13px;display:none">
     <i class="ti ti-loader" style="font-size:20px;display:block;margin-bottom:8px"></i>メンバーデータを読み込み中...
@@ -748,7 +748,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.40　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.41　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -947,6 +947,7 @@ function openGalleryUpload_(){
 }
 
 // ===================================================
+// v1.2.41：絞り込みは常に見せる形に戻した（v1.2.40の「畳む」は取りやめ。関数は残すが呼ばれない）
 // v1.2.40：絞り込みを畳む（判定の中身は、これまでと同じ。表示の出し入れだけ）
 // ===================================================
 function toggleFilterBox_(){
@@ -3482,7 +3483,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.40';
+var FP_APP_VERSION = 'v1.2.41';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
