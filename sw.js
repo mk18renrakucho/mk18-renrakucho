@@ -23,7 +23,10 @@
 // v1.2.35：新着の印（小さな赤い点。index_full.html）。保存の名前を更新。
 // v1.2.36：コルクボードとお知らせを時間順の1つの一覧に（お知らせには「公式」の印。index_full.html）。保存の名前を更新。
 // v1.2.37：北高生マップ（名簿のエリア絞り込みを、丸の大きさで人数を見せる地図に。index_full.html）。あわせて welcome.html・sw.js・index_full.html のフッターと FP_APP_VERSION・Code_full.gs の版数を揃えた。保存の名前を更新。
-const CACHE_NAME = 'mk18-v1.2.37';
+// v1.2.38：エリアの地図（丸を日本地図のおおよその位置に置く。index_full.html）。保存の名前を更新。
+// v1.2.39：部活・エリア・状態の3つを横一列にし、選んだ項目だけ濃く表示（index_full.html）。あわせて welcome.html・register.html・sw.js・index_full.html の版数を揃えた。保存の名前を更新。
+// v1.2.40：入口の文言（register・welcome）と安心宣言（index_full）の食い違いを解消。4桁の注意・同意範囲・削除権限・招待コードの記録・「管理者」への表記統一。あわせて4ファイルの版数を揃えた。さらに同じ未デプロイ版に、書き込み口を右下の「＋書く」の1つに集約・出没の絞り込みを畳む・コルクボードの並びを「全て・告知・つぶやき・公式」に・タブ名「View & News」を「写真館」に（index_full.html）、「お知らせを投稿する」を「みんなに知らせる」に直し（公式のお知らせは管理者の投稿だけを指す。index_full.html・register.html）、公式お知らせの案内の言い方を合わせた。保存の名前を更新。
+const CACHE_NAME = 'mk18-v1.2.40';
 const STATIC_ASSETS = [
   '/mk18-renrakucho/',
   '/mk18-renrakucho/index.html',
