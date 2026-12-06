@@ -128,15 +128,15 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
     </button>
     <button class="branch-btn" onclick="showSection('board')">
       <div class="icon">📌</div>
-      <div class="title">お知らせを投稿する</div>
-      <div class="desc">イベント・集まりなどテキストのお知らせを投稿する<br>名前＋確認用の数字4桁で本人確認します</div>
+      <div class="title">みんなに知らせる（コルクボード）</div>
+      <div class="desc">告知（イベント・集まり）やつぶやきを書く<br>名前＋確認用の数字4桁で本人確認します</div>
     </button>
     <!-- v1.2.12：LINE VOOMの終了（2026年9月30日）に伴い、公式お知らせの案内先を「View & News」に差し替え -->
     <div class="voom-card">
       <div class="icon">📢</div>
       <div class="info">
-        <div class="title">公式お知らせ（View &amp; News）</div>
-        <div class="desc">チラシ・ポスターなど画像付き告知<br>投稿は管理者のみ・コメントは自由</div>
+        <div class="title">公式のお知らせ</div>
+        <div class="desc">チラシ・ポスターなど画像付きの告知を<br>コルクボードの「公式」に載せます。<br>投稿は管理者のみ。コメントは登録済みの方ならどなたでもできます。</div>
       </div>
       <a class="voom-link" href="https://mk18renrakucho.github.io/mk18-renrakucho/#news">見る</a>
     </div>
@@ -220,7 +220,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
     <p class="sub">出没レーダーに載せる情報を入力してください</p>
   </div>
   <div class="card">
-    <div class="notice">🔑 お好きな4桁の数字が、近況更新・コルクボード投稿時の本人確認パスワードになります。忘れずに覚えておいてください。</div>
+    <div class="notice">🔑 お好きな4桁の数字が、近況更新・コルクボード投稿時の本人確認に使う数字になります。管理者も確認できる形で保存しますので、誕生日など他で使っている数字は避けてください。忘れずに覚えておいてください。</div>
     <p class="section-label">基本情報</p>
     <div class="field" id="reg-name">
       <label>お名前（漢字）<span class="req">*</span></label>
@@ -318,7 +318,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
     <p style="font-size:11px;color:var(--sub);margin-top:16px">🔑 登録内容の正確性についてのご確認です。</p>
     <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--sub);margin-top:8px;cursor:pointer">
       <input type="checkbox" id="reg_agree" style="width:17px;height:17px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)">
-      <span>登録情報は自己申告とします。虚偽の登録が判明した場合、運営者の判断により登録情報を削除することがあります。また、それによって生じた責任は登録者本人が負うものとします。</span>
+      <span>登録情報は自己申告とします。虚偽の登録が判明した場合、管理者の判断により登録情報を削除することがあります。また、虚偽の登録によって生じた責任は登録者本人が負うものとします。</span>
     </label>
     <button class="submit-btn" id="reg_btn" onclick="submitRegister()">メンバー登録する</button>
   </div>
@@ -329,12 +329,12 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
   <button class="back-btn" onclick="showTop()">← 戻る</button>
   <div class="header">
     <div class="badge">📌 コルクボード</div>
-    <h1>お知らせを投稿する</h1>
-    <p class="sub">同窓生全体へのテキストお知らせを書き込む</p>
+    <h1>みんなに知らせる</h1>
+    <p class="sub">同窓生全体へ、告知やつぶやきを書き込む</p>
   </div>
   <div class="radar-step active" id="board-step1">
     <div class="card">
-      <div class="notice">📝 画像付きチラシ・ポスターの告知は、管理者が <b>View &amp; News</b> に掲載します。こちらはテキストのみです。</div>
+      <div class="notice">📝 画像付きチラシ・ポスターの告知は、管理者が <b>コルクボードの「公式」</b> に掲載します。こちらはテキストのみです。</div>
       <p class="section-label">本人確認</p>
       <div class="field" id="bf-name">
         <label>お名前<span class="req">*</span></label>
@@ -510,7 +510,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 </div>
 
 </div>
-<div class="footer">北高 連絡帳 v1.2.39　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.40　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 <div class="overlay" id="overlay"><div class="spinner"></div></div>
 <div class="toast" id="toast"></div>
 
