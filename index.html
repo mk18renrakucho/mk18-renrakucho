@@ -55,7 +55,7 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#F0F2F5;min-h
 .badge-plan{background:#FAEEDA;color:#813100}
 .badge-live{background:#F1EFE8;color:#444}
 input,select,textarea{width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:16px;font-family:inherit;color:var(--text);background:var(--white)}
-/* v1.2.31：本人による退会（安心宣言【5】の「退会する」→ 本人確認 → 確認画面 → 処理中 → 完了）。退会ボタンは赤い細枠 */
+/* v1.2.31：本人による退会（安心宣言【6】の「退会する」→ 本人確認 → 確認画面 → 処理中 → 完了）。退会ボタンは赤い細枠 */
 /* v1.2.28：入力欄を16px以上にして、iPhoneの自動ズーム（触ると拡大してそのまま戻らない）を起こさない。4桁の入力欄は18px（入力中だけ文字の間を空ける） */
 .pin-input{font-size:18px}
 .pin-input:not(:placeholder-shown){letter-spacing:.15em}
@@ -157,6 +157,30 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .pwa-banner-btn{background:#fff;color:#813100;border:none;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .pwa-banner-close{background:none;border:none;color:rgba(255,255,255,0.6);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
 #fpv-track::-webkit-scrollbar{display:none}
+
+/* v1.2.40：書き込み口を「＋書く」の1つに集約／絞り込みを畳む／コルクボードの並びを「全て・告知・つぶやき・公式」に。金色は書き込みボタン専用 */
+.content{padding-bottom:88px}
+.write-fab{position:fixed;right:max(14px,calc(50% - 240px + 14px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:none;align-items:center;gap:6px;min-height:52px;padding:0 20px;border:none;border-radius:26px;background:#c9a96e;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.write-fab.show{display:flex}
+.write-fab-plus{font-size:20px;line-height:1}
+.ws-lead{font-size:12px;color:var(--text-sub);margin-bottom:10px;line-height:1.6}
+.ws-item{display:block;width:100%;text-align:left;font-family:inherit;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer;min-height:56px}
+.ws-item:active{background:var(--gray)}
+.ws-title{display:block;font-size:15px;font-weight:700;color:var(--text)}
+.ws-sub{display:block;font-size:12px;color:var(--text-sub);margin-top:2px;line-height:1.5}
+.search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.search-row .search-wrap{flex:1 1 auto;min-width:0;margin-bottom:0}
+.search-row .search-wrap input{height:100%;min-height:44px}
+.filter-toggle{flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:700;padding:0 14px;min-height:44px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--text);cursor:pointer;white-space:nowrap}
+.filter-toggle.on{background:var(--blue-mid);border-color:var(--blue);color:var(--white)}
+.filter-n{display:inline-block;margin-left:4px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--white);color:var(--blue-mid);font-size:12px;line-height:18px;text-align:center}
+.filter-toggle:not(.on) .filter-n{display:none}
+.filter-box{background:var(--gray);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:10px}
+.filter-sum{align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--text-sub);margin:-4px 0 10px}
+.filter-sum button{font-family:inherit;font-size:12px;border:none;background:none;color:var(--blue-mid);text-decoration:underline;cursor:pointer;padding:6px 4px}
+.filter-done{width:100%;min-height:44px;margin-top:6px;font-family:inherit;font-size:14px;font-weight:700;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--text);cursor:pointer}
+#g_upload_card{display:none}
+#g_upload_card.open{display:block}
 </style>
 </head>
 <body>
@@ -189,7 +213,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <div class="tabs">
   <button class="tab active" id="tb-r" onclick="go('r')"><i class="ti ti-radar"></i>出没レーダー<span class="new-dot" id="nd-r" role="img" aria-label="新着あり"></span></button>
   <button class="tab" id="tb-b" onclick="go('b')"><i class="ti ti-message-circle"></i>コルクボード<span class="new-dot" id="nd-b" role="img" aria-label="新着あり"></span></button>
-  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>View &amp; News</button>
+  <button class="tab" id="tb-g" onclick="go('g')"><i class="ti ti-photo"></i>写真館</button>
   <button class="tab" id="tb-c" onclick="go('c')"><i class="ti ti-lock"></i>部室</button>
   <button class="tab" id="tb-a" onclick="go('a')"><i class="ti ti-shield-lock"></i>安心宣言</button>
 </div>
@@ -204,10 +228,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <button id="rtb-foot" class="seg-btn" aria-pressed="false" onclick="switchRadarTab('foot')">足跡<span class="new-dot" id="nd-rf" role="img" aria-label="新着あり"></span></button>
   </div>
   <div id="r-radar">
-  <div class="search-wrap">
-    <i class="ti ti-search"></i>
-    <input type="text" id="kw" placeholder="名前・趣味・ひとことで検索" oninput="renderM()">
+  <!-- v1.2.40：普段は検索欄と「絞り込み」ボタンだけ。期・部活・エリア・状態・♡は、ボタンを押すと開く（部品のIDはそのまま） -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="kw" placeholder="名前・趣味・ひとことで検索" oninput="renderM()">
+    </div>
+    <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-box" onclick="toggleFilterBox_()">絞り込み<span class="filter-n" id="filter-n"></span></button>
   </div>
+  <div class="filter-sum" id="filter-sum" style="display:none"><span id="filter-sum-text"></span><button type="button" onclick="clearAllFilters_()">すべて解除</button></div>
+  <div class="filter-box" id="filter-box" style="display:none">
   <div id="period-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;overflow-x:auto;padding-bottom:2px"></div>
   <div class="filters">
     <div class="filter-row">
@@ -224,6 +254,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div class="area-bubbles" id="area-bubbles"></div>
     <div class="area-foot"><span>丸を押すと、その場所に絞ります</span><button type="button" class="area-reset" id="area-reset" onclick="pickArea('全エリア')">全エリアに戻す</button></div>
   </div>
+  <button type="button" class="filter-done" onclick="toggleFilterBox_()">この条件で見る</button>
+  </div><!-- /filter-box -->
   <div id="loading-msg" style="text-align:center;padding:20px;color:var(--text-sub);font-size:13px;display:none">
     <i class="ti ti-loader" style="font-size:20px;display:block;margin-bottom:8px"></i>メンバーデータを読み込み中...
   </div>
@@ -243,7 +275,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div id="fp-period-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
       <select class="filter-sel" id="fp-place" aria-label="場所で絞る" onchange="fpSelectPlace(this.value)" style="flex:1;min-height:44px"><option>全場所</option></select>
-      <button class="btn-gold" onclick="openFootprintModal()" style="min-height:44px;padding:6px 16px">✍️ 足跡を残す</button>
     </div>
     <div id="fp-count" style="font-size:11px;color:var(--text-ter);margin-bottom:8px"></div>
     <div id="fp-list"></div>
@@ -260,11 +291,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="pill active" id="pa" onclick="fPost('全')">全て</button>
-      <button class="pill" id="po" onclick="fPost('公式')">公式</button>
       <button class="pill" id="pb2" onclick="fPost('告知')">告知</button>
       <button class="pill" id="pn" onclick="fPost('つぶやき')">つぶやき</button>
+      <button class="pill" id="po" onclick="fPost('公式')">公式</button><!-- v1.2.40：公式（管理者だけが書く）は最後 -->
     </div>
-    <button onclick="openBoardModal()" style="background:#c9a96e;color:white;border:none;border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✍️ 投稿する</button>
   </div>
   <div id="b-hint" style="display:none;background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6"><i class="ti ti-info-circle" style="margin-right:4px"></i>講演会・イベントなどの公式なお知らせです。コメントは登録済みの方ならどなたでもできます。</div>
   <div id="pl"></div>
@@ -300,12 +330,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <div id="cl"></div>
 </div>
 
-<!-- View & News -->
+<!-- 写真館（以前のタブ名は View & News。お知らせはコルクボードの「公式」へ移った） -->
 <div id="p-g" style="display:none">
   <!-- v1.2.36：「写真／お知らせ」の切り替えは無くした（お知らせはコルクボードの「公式」へ） -->
   <div id="g-photo">
     <div style="background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6">
-      <i class="ti ti-info-circle" style="margin-right:4px"></i>登録済みの方なら誰でも投稿・閲覧できます（部活の写真は「部室」タブへ）。
+      <i class="ti ti-info-circle" style="margin-right:4px"></i>登録済みの方なら誰でも見られます。写真を入れるときは、右下の「＋書く」から（部活の写真は「部室」タブへ）。
     </div>
 
     <div class="card" id="g_upload_card" style="margin-bottom:14px">
@@ -414,12 +444,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div style="font-size:12px;color:rgba(255,255,255,0.8);margin-top:4px">プライバシーポリシー</div>
   </div>
   <div style="background:var(--blue-light);border-radius:var(--radius);padding:14px;margin-bottom:10px;font-size:13px;color:var(--blue);font-weight:500;line-height:1.8">北高連絡帳は、同窓生向けの、登録した人だけの落書き帳です。預かる情報は最小限にし、見えるのは登録した人同士だけで、いつでも自分で退会できます。</div>
-  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【1】預かる情報</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">参加者が自分の意思で登録した情報だけを扱います。過去の卒業名簿・住所録・連絡先リストは使っていません。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">登録するとき</div>名前、期、部活、ニックネーム（任意）、エリア、確認用の4桁の数字、利用規約に同意した日時<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">近況・投稿</div>状態、行き先、帰省の期間、ひとこと近況、趣味。近況は書き直すと、前の分が「近況の履歴」として残ります。<br>足跡（写真・場所・ひとこと）とそのコメント、写真館の写真、コルクボードの投稿、お知らせへのコメント、お気に入り。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">仕組みのために</div>登録ID（あなたを見分ける番号）。投稿の送信に失敗したときは、原因を調べるために、機種とブラウザの種類・通信の状態・写真の形式と大きさを自動で記録します（ひとことと写真の中身は記録しません）。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">お問い合わせのとき</div>お問い合わせフォームに書いていただいた内容と、対応の記録（日時・依頼の種類・対象・対応）を預かります。管理者だけが見ます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">預からないもの</div>住所・電話番号・メールアドレス<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">4桁の数字について</div>管理者も確認できる形で保存しています。誕生日など他で使っている数字は避けてください。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">あなたの端末に保存するもの</div>登録証（登録済みの証）、一覧の控え、書きかけや送信待ちの足跡。退会すると、端末の分も消えます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">預かる期間</div>退会するまで預かります。</div></div>
-  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【2】誰に見えるか</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・登録して本人確認を終えた人だけが見られます。URLを知っているだけでは、見られません。検索エンジンにも載せません。<br><br>・登録した人どうしには、名前（ニックネームを付けた人はニックネームだけ）・期・部活・エリア・状態・行き先・帰省の期間・近況（過去の近況も）・趣味、足跡の写真とコメント、写真館の写真、コルクボードの投稿が見えます。お気に入りは、自分だけが見られます。<br><br>・管理者は、登録情報を確認できます（4桁の数字も、いまは確認できます）。<br><br>・自分に関する情報（自分が写っている写真、自分の名前が出ている投稿）は、お問い合わせフォームから、非表示を依頼できます。管理者が確認して、非表示にします（登録した人にも、投稿した本人にも、見えなくなります）。投稿の内容の良し悪しは、管理者は判断しません。<br><br>・お問い合わせの内容と、その対応の記録は、管理者だけが見られます。<br><br>・外部の第三者には渡しません。</div></div>
+  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【1】預かる情報</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">参加者が自分の意思で登録した情報だけを扱います。過去の卒業名簿・住所録・連絡先リストは使っていません。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">登録するとき</div>名前、期、部活、ニックネーム（任意）、エリア、確認用の4桁の数字、利用規約に同意した日時、招待コード（どのコードをどの登録IDが使ったかの記録）<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">近況・投稿</div>状態、行き先、帰省の期間、ひとこと近況、趣味。近況は書き直すと、前の分が「近況の履歴」として残ります。<br>足跡（写真・場所・ひとこと）とそのコメント、写真館の写真、コルクボードの投稿、お知らせへのコメント、お気に入り。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">仕組みのために</div>登録ID（あなたを見分ける番号）。投稿の送信に失敗したときは、原因を調べるために、機種とブラウザの種類・通信の状態・写真の形式と大きさを自動で記録します（ひとことと写真の中身は記録しません）。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">お問い合わせのとき</div>お問い合わせフォームに書いていただいた内容と、対応の記録（日時・依頼の種類・対象・対応）を預かります。管理者だけが見ます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">預からないもの</div>住所・電話番号・メールアドレス<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">4桁の数字について</div>管理者も確認できる形で保存しています。誕生日など他で使っている数字は避けてください。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">あなたの端末に保存するもの</div>登録証（登録済みの証）、一覧の控え、書きかけや送信待ちの足跡。退会すると、端末の分も消えます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">預かる期間</div>退会するまで預かります。</div></div>
+  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【2】誰に見えるか</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・登録して本人確認を終えた人だけが見られます。URLを知っているだけでは、見られません。検索エンジンにも載せません。<br><br>・登録した人どうしには、名前（ニックネームを付けた人はニックネームだけ）・期・部活・エリア・状態・行き先・帰省の期間・近況（過去の近況も）・趣味、足跡の写真とコメント、写真館の写真、コルクボードの投稿が見えます。お気に入りは、自分だけが見られます。<br><br>・管理者は、登録情報を確認できます（4桁の数字も、いまは確認できます）。登録情報が事実と異なると分かった場合は、管理者の判断で、その登録情報を削除することがあります。<br><br>・自分に関する情報（自分が写っている写真、自分の名前が出ている投稿）は、お問い合わせフォームから、非表示を依頼できます。管理者が確認して、非表示にします（登録した人にも、投稿した本人にも、見えなくなります）。投稿の内容の良し悪しは、管理者は判断しません。<br><br>・お問い合わせの内容と、その対応の記録は、管理者だけが見られます。<br><br>・外部の第三者には渡しません。</div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【3】使い道</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">本サービスは同窓生の近況共有を目的としており、他の目的には使いません。個人間の連絡・取引・仲介には使用できません。</div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【4】保管場所と外部サービス</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・情報は、Googleのサービス（スプレッドシート・ドライブ・メール）に保管しています。写真（足跡・写真館）の保存先は、管理者の非公開のドライブです（アプリを通して、登録した人だけが見られます）。<br><br>・LINE公式アカウントは、入口（合言葉クイズ）に使っています。アプリの登録情報には、LINEの情報を保存していません。クイズの途中経過だけ、LINEのユーザーIDと一緒に、6時間、一時的に覚えます。<br><br>・登録や近況の更新があると、管理者のメールにお知らせが届きます（管理者だけが見られます）。<br><br>・部室の写真アルバムは、各部活のOB幹事が自主管理するGoogleフォトです。管理者（佐々木）は写真データを管理しません。</div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【5】書かないでください</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">ひとこと・趣味・コメントなど、自由に書ける欄には、住所・電話番号・健康状態・他の人の個人情報を書かないでください。<br><br>写真に他の人が写るときは、写った人に確かめてから載せてください。写った人から依頼があれば、管理者が非表示にします。</div></div>
-  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【6】退会（いつでも自分でできます）</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">このアプリから、いつでも退会できます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐに消えるもの</div>登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">名前を「退会したメンバー」に変えて残るもの</div>あなたが書いたコメントと、コルクボードの投稿（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、管理者が確認して、手作業で消します。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐには消えないもの</div>・誤操作に備えたコピー … 14日後に自動で消えます<br>・写真のゴミ箱 … 最長30日で消えます<br>・管理者のメール … 登録・近況更新のお知らせ（管理者だけが見られます）は残ります<br>・送信失敗の記録 … 登録IDは消え、機種などの診断の情報だけが残ります<br>・お問い合わせフォームの回答 … 管理者のGoogleアカウントに残ります（退会では自動で消えません。消してほしいときは、お問い合わせください）<br>・依頼の記録 … 名乗った名前は消え、日時と対応だけが残ります<div style="margin-top:10px">退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。</div><div style="text-align:center;margin:14px 0 4px"><button class="wd-btn" onclick="openWithdrawModal()">退会する</button></div><div style="font-size:12px;margin-top:10px">アプリから退会できないときは → <a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
+  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【6】退会（いつでも自分でできます）</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">このアプリから、いつでも退会できます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐに消えるもの</div>登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">名前を「退会したメンバー」に変えて残るもの</div>あなたが書いたコメントと、コルクボードの投稿（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、管理者が確認して、手作業で消します。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐには消えないもの</div>・誤操作に備えたコピー … 14日後に自動で消えます<br>・写真のゴミ箱 … 最長30日で消えます<br>・管理者のメール … 登録・近況更新のお知らせ（管理者だけが見られます）は残ります<br>・送信失敗の記録 … 登録IDは消え、機種などの診断の情報だけが残ります<br>・招待コードの記録 … 登録IDは消え、コードが使われたという記録だけが残ります<br>・お問い合わせフォームの回答 … 管理者のGoogleアカウントに残ります（退会では自動で消えません。消してほしいときは、お問い合わせください）<br>・依頼の記録 … 名乗った名前は消え、日時と対応だけが残ります<div style="margin-top:10px">退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。</div><div style="text-align:center;margin:14px 0 4px"><button class="wd-btn" onclick="openWithdrawModal()">退会する</button></div><div style="font-size:12px;margin-top:10px">アプリから退会できないときは → <a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【7】お問い合わせ</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">ご質問・ご相談、自分に関する情報の非表示の依頼、アプリから退会できないときは、お問い合わせフォームからご連絡ください。対応は、1週間以内に行います。メールアドレスは預かっていないので、個別のお返事は出せません。<div style="text-align:center;margin:10px 0 2px"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【8】万一のとき、運営について</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・情報が外に出た恐れがあるときは、分かった時点で、アプリのお知らせでお伝えします。アプリを開かない方には、届かない場合があります。<br><br>・このシステムは、佐々木宗明個人のボランティアで運営しています。運営を続けられなくなったときは、事前にお知らせします。後継者に引き継ぐ場合は、引き継ぐ前にお知らせし、引き継ぎを望まない方は、先に退会できます。引き継ぐ人がいなければ、すべてのデータを削除して終了します。</div></div>
   <div style="background:var(--blue-light);border-radius:var(--radius);padding:14px;text-align:center">
@@ -428,6 +458,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 
+</div>
+
+<!-- v1.2.40：書き込み口は「＋書く」の1つ。押すと、何を書くかを選ぶ（各画面にあった投稿ボタンは、ここに集めた） -->
+<button type="button" class="write-fab show" id="write-fab" aria-haspopup="dialog" onclick="openWriteSheet_()"><span class="write-fab-plus" aria-hidden="true">＋</span>書く</button>
+<div class="modal-overlay" id="write-sheet" onclick="closeWriteSheet_()">
+ <div class="modal" role="dialog" aria-modal="true" aria-label="何を書きますか" onclick="event.stopPropagation()">
+ <div class="modal-header">
+ <div style="font-weight:500;font-size:16px">何を書きますか？</div>
+ <button class="x-btn" onclick="closeWriteSheet_()" aria-label="閉じる">&times;</button>
+ </div>
+ <div class="ws-lead">選ぶと、書いたものが出る場所へ移ります。</div>
+ <button type="button" class="ws-item" onclick="writeGo_('update')"><span class="ws-title">近況を更新する</span><span class="ws-sub">帰省・出没の予定やひとこと。「出没」のカードに出ます</span></button>
+ <button type="button" class="ws-item" onclick="writeGo_('foot')"><span class="ws-title">足跡を残す</span><span class="ws-sub">写真とひとこと。「足跡」の一覧に出ます</span></button>
+ <button type="button" class="ws-item" onclick="writeGo_('board')"><span class="ws-title">みんなに知らせる</span><span class="ws-sub">告知やつぶやき。コルクボードに出ます</span></button>
+ <button type="button" class="ws-item" onclick="writeGo_('photo')"><span class="ws-title">写真館に写真を入れる</span><span class="ws-sub">期ごとの写真。「写真館」のタブに出ます</span></button>
+ </div>
 </div>
 
 <!-- 近況更新モーダル（2ステップ化） -->
@@ -526,7 +572,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <div class="modal-overlay" id="modal-board">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <div style="font-weight:500;font-size:16px">📌 お知らせを投稿する</div>
+      <div style="font-weight:500;font-size:16px">📌 みんなに知らせる</div>
       <button class="x-btn" onclick="closeBoardModal()" aria-label="閉じる">&times;</button>
     </div>
     <div class="modal-step" id="b-step2">
@@ -666,7 +712,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     </div>
   </div>
 </div>
-<!-- v1.2.31：本人による退会（本人確認 → 確認画面 → 処理中 → 完了）。流れは安心宣言【5】の「退会する」から -->
+<!-- v1.2.31：本人による退会（本人確認 → 確認画面 → 処理中 → 完了）。流れは安心宣言【6】の「退会する」から -->
 <div class="modal-overlay" id="modal-withdraw" onclick="closeWithdrawModal()">
   <div class="modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="wdTitle">
     <div class="modal-header">
@@ -702,7 +748,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.39　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.40　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -872,6 +918,70 @@ function populateFilters(){
 }
 function selectPeriod(p){selectedPeriod=p;populateFilters();renderM();}
 
+// ===================================================
+// v1.2.40：書き込み口は「＋書く」の1つ
+// ===================================================
+function writeFabUpdate_(t){ var f=document.getElementById('write-fab'); if(f) f.className='write-fab'+(t==='a'?'':' show'); }   // 安心宣言（読む画面）では出さない
+function openWriteSheet_(){
+  if(!getMyUid()){ authGateShow_(); return; }   // 登録証が無い端末は、本人確認へ（各投稿口と同じ扱い）
+  document.getElementById('write-sheet').classList.add('show');
+}
+function closeWriteSheet_(){ var s=document.getElementById('write-sheet'); if(s) s.classList.remove('show'); }
+function writeGo_(kind){
+  closeWriteSheet_();
+  if(kind==='update'){ go('r'); switchRadarTab('radar'); openMyUpdate_(); }
+  else if(kind==='foot'){ go('r'); switchRadarTab('foot'); openFootprintModal(); }
+  else if(kind==='board'){ go('b'); openBoardModal(); }
+  else if(kind==='photo'){ openGalleryUpload_(); }
+}
+function openMyUpdate_(){
+  var me=M.find(function(x){ return isMine(x); });
+  if(!me){ showToast(MY_CARD_CHECKED ? '自分のカードが見つかりません。少し待ってから、もう一度お試しください' : '名簿を読み込み中です。少し待ってから、もう一度お試しください'); return; }
+  openDet(me.id);
+}
+function openGalleryUpload_(){
+  go('g');
+  var c=document.getElementById('g_upload_card'); if(!c) return;
+  c.classList.add('open');
+  try{ c.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
+
+// ===================================================
+// v1.2.40：絞り込みを畳む（判定の中身は、これまでと同じ。表示の出し入れだけ）
+// ===================================================
+function toggleFilterBox_(){
+  var box=document.getElementById('filter-box'), open=(box.style.display==='none');
+  box.style.display=open?'block':'none';
+  document.getElementById('filter-toggle').setAttribute('aria-expanded',open?'true':'false');
+  if(!open) closeAreaPanel_();
+  updateFilterUI_();
+}
+function activeFilterNames_(){
+  var n=[];
+  if(selectedPeriod!=='全期') n.push('期');
+  if(document.getElementById('fc').value!=='全部活') n.push('部活');
+  if(document.getElementById('fa').value!=='全エリア') n.push('エリア');
+  if(document.getElementById('fs').value!=='全状態') n.push('状態');
+  if(favOnly) n.push('♡');
+  return n;
+}
+function updateFilterUI_(){
+  var box=document.getElementById('filter-box'); if(!box) return;
+  var open=(box.style.display!=='none'), names=activeFilterNames_();
+  document.getElementById('filter-toggle').className='filter-toggle'+(names.length?' on':'');
+  document.getElementById('filter-n').textContent=names.length?String(names.length):'';
+  document.getElementById('filter-sum').style.display=(!open&&names.length)?'flex':'none';
+  document.getElementById('filter-sum-text').textContent='絞り込み中：'+names.join('・');
+}
+function clearAllFilters_(){
+  selectedPeriod='全期';
+  favOnly=false; updateFavChip_();
+  populateFilters();   // 期のピルと、部活・エリアの選択欄を作り直す（先頭の「全…」に戻る）
+  document.getElementById('fs').value='全状態';
+  renderM();
+}
+
+
 // 自分のカードかどうか（サーバーが返した名前・期と一致するカードだけが「自分」）
 function isMine(m){
   return !!MY_CARD && S(m.name).trim()===MY_CARD.name && S(m.period).trim()===MY_CARD.period;
@@ -1006,7 +1116,7 @@ function memberCardHTML(m){
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
         +'<button class="'+favBtnClass+'" onclick="toggleFav('+m.id+',event)"'+favBtnTitle+' style="font-size:16px;background:none;border:none;padding:0;cursor:pointer">'+(m.fav?'❤️':'🤍')+'</button>'
-        +(isMine(m)?'<button onclick="openDet('+m.id+')" style="font-size:12px;padding:6px 16px;background:#c9a96e;color:white;border:none;border-radius:20px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">✏️更新する</button>':'') // ← v1.2.13：塗りつぶし（青背景・白文字）にし、✏️アイコンを添えて「自分だけが操作できる場所」だと分かりやすくする。幅広・字間は据え置き
+ // v1.2.40：自分のカードの「更新する」ボタンは、右下の「＋書く」→「近況を更新する」に集約した
       +'</div>'
     +'</div>'
   +'</div>';
@@ -1144,6 +1254,7 @@ function renderM(){
   attachRadarPhotoListeners_("ml"); // ← v1.2.27
   hc();
   updateAreaUI_(); // ← v1.2.37
+  updateFilterUI_(); // ← v1.2.40
 }
 
 // ♡お気に入り：名簿の絞り込み（専用の入口は、なくした）
@@ -2081,6 +2192,7 @@ function uploadGalleryPhoto(){
         fileInput.value = '';
         document.getElementById('g_caption').value = '';
         showToast('✓ 投稿しました！');
+        var gcard = document.getElementById('g_upload_card'); if(gcard) gcard.classList.remove('open');   // v1.2.40
         loadGalleryFromAPI();
       } else {
         var messages = {
@@ -2116,6 +2228,8 @@ function go(t){
     loadAnnounceFromAPI(); // ← v1.2.36：お知らせも同じ一覧に合流させる
   }
   if(t==="c")renderClubs();
+  writeFabUpdate_(t);   // ← v1.2.40
+  if(t!=="g"){ var gc=document.getElementById("g_upload_card"); if(gc) gc.classList.remove("open"); }   // ← v1.2.40：写真館の投稿欄は、「＋書く」から開いた時だけ出す
   if(t==="g"){
     loadGalleryFromAPI();
   }
@@ -3149,7 +3263,7 @@ function closeConfirm_(run){
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && CONFIRM_CB) closeConfirm_(false); });
 
 // ===================================================
-// v1.2.31：本人による退会（安心宣言【5】の「退会する」）
+// v1.2.31：本人による退会（安心宣言【6】の「退会する」）
 //  流れ：本人確認（名前＋4桁。verify）→ 確認画面 → 退会（POST withdrawSelf。サーバーでも、もう一度、名前＋4桁を確かめる）→ 端末の後始末 → 完了画面
 //  名前と4桁は、画面の中の変数（WD_CRED）にだけ持つ。端末には保存せず、やめた時・終わった時に消す。
 // ===================================================
@@ -3368,7 +3482,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.39';
+var FP_APP_VERSION = 'v1.2.40';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
