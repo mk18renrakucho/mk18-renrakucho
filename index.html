@@ -30,11 +30,13 @@ body{font-family:'Hiragino Sans','Yu Gothic',sans-serif;background:#F0F2F5;min-h
 .header-count-label{font-size:10px;opacity:0.8;text-align:right}
 .tabs{display:flex;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:64px;z-index:99;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;padding:12px 14px;border:none;background:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px;border-bottom:2px solid transparent;color:var(--text-sub);font-family:inherit;transition:all 0.15s;white-space:nowrap}
+.tab{flex:1 1 0;min-width:0;flex-direction:column;padding:8px 2px 10px;border:none;background:none;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;gap:2px;border-bottom:2px solid transparent;color:var(--text-sub);font-family:inherit;transition:all 0.15s;white-space:nowrap}
 .tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
 /* v1.2.35：新着の印（小さな赤い点だけ。数字は出さない）。見たら消える */
 .new-dot{display:none;width:8px;height:8px;border-radius:50%;background:#d93025;box-shadow:0 0 0 1.5px #fff;margin-left:3px;flex:0 0 auto}
 .new-dot.on{display:inline-block}
+.tab{position:relative}
+.tab .new-dot{position:absolute;top:6px;left:calc(50% + 9px);margin:0} /* v1.2.42：タブがアイコン上置きになったので、赤い点はアイコンの右上に置く（高さを変えない） */
 /* v1.2.37→v1.2.38：エリアの地図（丸は地図の位置に置く。丸の大きさ＝その場所の人数。名前は出さず数だけ。色はアプリの茶色。金色は書き込みボタン専用のため使わない） */
 .area-btn{text-align:left;cursor:pointer;font-family:inherit;min-height:34px;display:flex;align-items:center;white-space:nowrap}
 .area-btn.on{background:var(--blue-mid);border-color:var(--blue-mid);color:var(--white);font-weight:700}
@@ -194,9 +196,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <button class="pwa-banner-close" onclick="hidePwaBanner()">✕</button>
 </div>
 
-<div style="background:#1a3a5c;color:#fff;text-align:center;padding:8px 12px;font-size:12px;line-height:1.8">
-  北高 連絡帳は、デジタル回覧板です。<br>
-  本サービスは同窓生の近況共有を目的としており、他の目的には使いません。個人間の連絡・取引・仲介には使用できません。
+<div style="background:#1a3a5c;color:#fff;text-align:center;padding:7px 12px;font-size:12px;line-height:1.7"><!-- v1.2.42：3行→2行。詳しい文は安心宣言【3】にある -->
+  同窓生の近況共有のための、デジタル回覧板です。<br>
+  個人間の連絡・取引・仲介には使用できません。
 </div>
 
 <div class="header">
@@ -748,7 +750,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.41　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.42　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -3483,7 +3485,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.41';
+var FP_APP_VERSION = 'v1.2.42';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
