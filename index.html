@@ -171,6 +171,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .ws-item:active{background:var(--gray)}
 .ws-title{display:block;font-size:15px;font-weight:700;color:var(--text)}
 .ws-sub{display:block;font-size:12px;color:var(--text-sub);margin-top:2px;line-height:1.5}
+/* v1.2.43：書く画面。開いた瞬間は書く欄と「送る」だけ。写真・場所・帰省出没・お知らせは、下の小さなアイコンにしまう */
+.wr-icons{display:flex;gap:8px;margin:2px 0 12px}
+.wr-ic{flex:1;min-height:46px;border:1px solid var(--border);border-radius:12px;background:var(--white);font-size:20px;line-height:1;cursor:pointer;font-family:inherit;padding:0}
+.wr-ic[aria-pressed="true"]{border-color:#c9a96e;background:#FBF4E6;box-shadow:inset 0 0 0 1px #c9a96e}
+.wr-ic:focus-visible{outline:2px solid #c9a96e;outline-offset:2px}
+.wr-panel{margin-bottom:12px}
+.wr-label{font-size:12px;color:var(--text-ter);margin-bottom:4px}
+.wr-ann{font-size:12px;color:#7D4F00;background:#FFF9E6;border-left:3px solid #E6A817;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:7px 10px;margin-bottom:12px;line-height:1.6}
+.my-intro{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.my-intro-btn{background:none;border:1px solid var(--border);border-radius:14px;padding:4px 10px;min-height:32px;font-size:12px;color:var(--text-sub);cursor:pointer;font-family:inherit}
+.my-hobby-hint{align-self:flex-start;background:none;border:none;padding:0;font-size:12px;color:var(--text-ter);cursor:pointer;font-family:inherit;text-align:left}
 .search-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .search-row .search-wrap{flex:1 1 auto;min-width:0;margin-bottom:0}
 .search-row .search-wrap input{height:100%;min-height:44px}
@@ -265,7 +276,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <div id="my-update-hint" class="auth-card" style="display:none;margin-bottom:10px">
     <div class="auth-card-title">🔑 本人確認のお願い</div>
     <div class="auth-card-text">この環境では、まだ本人確認ができていません。<br>（LINEやSafariなど、開く場所ごとに1回ずつ必要です）</div>
-    <a class="btn-gold" href="register.html?return=radar#radar">本人確認をする</a>
+    <button type="button" class="btn-gold" onclick="authGateShow_()">本人確認をする</button>
     <div class="auth-card-sub">未登録の方は <a href="register.html#register">メンバー登録する</a></div>
   </div>
   <div id="mc" style="font-size:11px;color:var(--text-ter);margin-bottom:8px"></div>
@@ -338,7 +349,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <!-- v1.2.36：「写真／お知らせ」の切り替えは無くした（お知らせはコルクボードの「公式」へ） -->
   <div id="g-photo">
     <div style="background:var(--gray);border-radius:var(--radius);padding:12px;margin-bottom:14px;font-size:13px;color:var(--text-sub);line-height:1.6">
-      <i class="ti ti-info-circle" style="margin-right:4px"></i>登録済みの方なら誰でも見られます。写真を入れるときは、右下の「＋書く」から（部活の写真は「部室」タブへ）。
+      <i class="ti ti-info-circle" style="margin-right:4px"></i>登録済みの方なら誰でも見られます。写真を入れるときは、右下の「＋写真を入れる」から（部活の写真は「部室」タブへ）。
     </div>
 
     <div class="card" id="g_upload_card" style="margin-bottom:14px">
@@ -463,21 +474,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 
 </div>
 
-<!-- v1.2.40：書き込み口は「＋書く」の1つ。押すと、何を書くかを選ぶ（各画面にあった投稿ボタンは、ここに集めた） -->
-<button type="button" class="write-fab show" id="write-fab" aria-haspopup="dialog" onclick="openWriteSheet_()"><span class="write-fab-plus" aria-hidden="true">＋</span>書く</button>
-<div class="modal-overlay" id="write-sheet" onclick="closeWriteSheet_()">
- <div class="modal" role="dialog" aria-modal="true" aria-label="何を書きますか" onclick="event.stopPropagation()">
- <div class="modal-header">
- <div style="font-weight:500;font-size:16px">何を書きますか？</div>
- <button class="x-btn" onclick="closeWriteSheet_()" aria-label="閉じる">&times;</button>
- </div>
- <div class="ws-lead">選ぶと、書いたものが出る場所へ移ります。</div>
- <button type="button" class="ws-item" onclick="writeGo_('update')"><span class="ws-title">近況を更新する</span><span class="ws-sub">帰省・出没の予定やひとこと。「出没」のカードに出ます</span></button>
- <button type="button" class="ws-item" onclick="writeGo_('foot')"><span class="ws-title">足跡を残す</span><span class="ws-sub">写真とひとこと。「足跡」の一覧に出ます</span></button>
- <button type="button" class="ws-item" onclick="writeGo_('board')"><span class="ws-title">みんなに知らせる</span><span class="ws-sub">告知やつぶやき。コルクボードに出ます</span></button>
- <button type="button" class="ws-item" onclick="writeGo_('photo')"><span class="ws-title">写真館に写真を入れる</span><span class="ws-sub">期ごとの写真。「写真館」のタブに出ます</span></button>
- </div>
-</div>
+<!-- v1.2.43：書き込み口は「＋書く」の1つ。押すと書く画面が直接開く（選ばせない）。写真館のタブを開いているときだけ「＋写真を入れる」になり、写真館の入力画面を開く -->
+<button type="button" class="write-fab show" id="write-fab" aria-haspopup="dialog" onclick="openWriteSheet_()"><span class="write-fab-plus" aria-hidden="true">＋</span><span id="write-fab-label">書く</span></button>
 
 <!-- 近況更新モーダル（2ステップ化） -->
 <div class="modal-overlay" id="modal">
@@ -499,45 +497,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
           <i class="ti ti-user-check" style="font-size:16px"></i>
           <span id="u_verified_name"></span>さんの本人確認ができました
         </div>
-        <div style="font-size:12px;color:var(--text-ter);margin-bottom:6px">いまの状態</div>
-        <select id="us" style="display:none">
-          <option value="在住（松山在住）">松山に在住</option>
-          <option value="松山以外に在住">松山以外に在住</option>
-          <option value="帰省予定">帰省予定あり</option>
-          <option value="帰省中">帰省中</option>
-          <option value="出没予定">出没予定</option>
-          <option value="出没中">出没中</option>
-        </select>
-        <div class="status-btns" id="us_btns">
-          <button type="button" class="pill" data-val="在住（松山在住）" onclick="setUpdateStatus_(this.getAttribute('data-val'))">松山に在住</button>
-          <button type="button" class="pill" data-val="松山以外に在住" onclick="setUpdateStatus_(this.getAttribute('data-val'))">松山以外に在住</button>
-          <button type="button" class="pill" data-val="帰省予定" onclick="setUpdateStatus_(this.getAttribute('data-val'))">帰省予定あり</button>
-          <button type="button" class="pill" data-val="帰省中" onclick="setUpdateStatus_(this.getAttribute('data-val'))">帰省中</button>
-          <button type="button" class="pill" data-val="出没予定" onclick="setUpdateStatus_(this.getAttribute('data-val'))">出没予定</button>
-          <button type="button" class="pill" data-val="出没中" onclick="setUpdateStatus_(this.getAttribute('data-val'))">出没中</button>
-        </div>
         <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">📍 ふだんの住まい（エリア）</div>
         <select id="ue" style="margin-bottom:12px" onchange="refreshDestOptions_()"><option value="">選択してください</option><option>松山</option><option>愛媛（松山以外）</option><option>香川</option><option>徳島</option><option>高知</option><option>関東</option><option>関西</option><option>名古屋・東海</option><option>広島</option><option>福岡</option><option>九州</option><option>北海道・東北</option><option>海外</option><option>その他</option></select>
-        <div id="ud_dest_wrap" style="display:none;margin-bottom:12px">
-          <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">🧳 行き先（必須）</div>
-          <select id="ud_dest"><option value="">選択してください</option><option>松山</option><option>愛媛（松山以外）</option><option>香川</option><option>徳島</option><option>高知</option><option>関東</option><option>関西</option><option>名古屋・東海</option><option>広島</option><option>福岡</option><option>九州</option><option>北海道・東北</option><option>海外</option><option>その他</option></select>
-        </div>
-        <input type="hidden" id="ud">
-        <div id="ud_wrap" style="display:none;margin-bottom:12px">
-          <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">🗓 帰省期間（任意）</div>
-          <input type="hidden" id="ud_start"><input type="hidden" id="ud_end">
-          <div class="rcal" id="rcal"></div>
-          <div id="ud_raw_note" style="display:none;font-size:12px;color:var(--text-sub);margin-top:6px;line-height:1.6"></div>
-        </div>
-        <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">💬 ひとこと近況</div>
-        <input type="text" id="un" placeholder="例：〇〇に住んでます、最近は畑仕事にハマってます、など" style="margin-bottom:12px">
-        <!-- v1.2.27：近況に写真を付けると、足跡にも残る（付けなければ、近況だけの更新） -->
-        <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">📷 写真を付ける（任意）</div>
-        <div id="up_slots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px"></div>
-        <div style="font-size:11px;color:var(--text-ter);margin-bottom:12px;line-height:1.6">付けると足跡にも残ります。付けなければ、近況だけ更新されます</div>
-        <input type="file" id="up_file" accept="image/*" multiple tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="upFilesChosen(this)">
+        <input type="hidden" id="un"><!-- v1.2.43：ひとことは書く画面へ（読み込みの都合で、見えない欄だけ残す） -->
         <!-- v1.2.12：部活・表示名・趣味もここから変更できるようにした（これまでは「連絡帳に書き込む」ページからのみ） -->
-        <details class="more-box" id="u_more"><summary>▶ 部活・表示名・趣味を変更する</summary>
+        <div id="u_more"><!-- v1.2.43：自己紹介を直す画面。エリア・部活・表示名・趣味をそのまま見せる -->
         <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px" id="u_club_label">部活（変更する場合のみ選択）</div>
         <select id="uc" style="margin-bottom:12px">
           <option value="">変更しない</option>
@@ -560,10 +524,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
         <input type="text" id="unick" placeholder="ニックネーム（例：むねあき）" style="margin-bottom:12px;display:none">
         <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">趣味・キーワード</div>
         <input type="text" id="uh" placeholder="例：サイクリング・落語・読書" style="margin-bottom:12px">
-        </details>
+        </div>
         <div id="u_err2" style="font-size:12px;color:#a32d2d;margin-bottom:8px;display:none"></div>
         <button class="btn btn-primary" onclick="doUpdate()" style="width:100%" id="u_btn">
-          <i class="ti ti-check" style="margin-right:4px"></i>更新する
+          <i class="ti ti-check" style="margin-right:4px"></i>この内容で直す
         </button>
         
       </div>
@@ -590,7 +554,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
         </select>
       </div>
       <div style="margin-bottom:10px">
-        <input type="text" id="b_title" placeholder="タイトル（必須）例：同窓会のお知らせ／最近ハマっていること">
+        <input type="text" id="b_title" maxlength="40" placeholder="タイトル（必須・40字まで）例：同窓会のお知らせ">
       </div>
       <div style="margin-bottom:10px">
         <textarea id="b_detail" rows="4" placeholder="詳細（必須）例：日時・場所・内容　または　近況のひとことなど、気軽にどうぞ"></textarea>
@@ -611,42 +575,71 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 
 <!-- v1.2.16：足跡の投稿（長い入力を誤って消さないよう、背景タップでは閉じない。×ボタンのみ） -->
 <div class="modal-overlay" id="modal-footprint">
-  <div class="modal" onclick="event.stopPropagation()">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="書く" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <div style="font-weight:500;font-size:16px">✍️ 足跡を残す</div>
+      <div style="font-weight:500;font-size:16px">✍️ 書く</div>
       <button class="x-btn" onclick="closeFootprintModal()" aria-label="閉じる">&times;</button>
     </div>
-    <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">今どうしてる？一言だけでOK（任意）</div>
-    <textarea id="fp_note" rows="2" maxlength="200" oninput="fpUpdateCount()" placeholder="例：久しぶりに○○に行ってきた"></textarea>
-    <div id="fp_count" style="font-size:11px;color:var(--text-ter);text-align:right;margin-bottom:10px">0 / 200</div>
-    <div style="font-size:12px;color:var(--text-ter);margin-bottom:6px">書き出し（タップすると入力欄に入ります）</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
-      <button type="button" class="pill" onclick="fpInsertStarter(0)" style="min-height:40px;padding:4px 14px">最近ハマってる</button>
-      <button type="button" class="pill" onclick="fpInsertStarter(1)" style="min-height:40px;padding:4px 14px">久しぶりに</button>
-      <button type="button" class="pill" onclick="fpInsertStarter(2)" style="min-height:40px;padding:4px 14px">今日は</button>
-      <button type="button" class="pill" onclick="fpInsertStarter(3)" style="min-height:40px;padding:4px 14px">思い出した</button>
-      <button type="button" class="pill" onclick="fpInsertStarter(4)" style="min-height:40px;padding:4px 14px">おすすめ</button>
+    <!-- v1.2.43：開いた瞬間は、書く欄と「送る」だけ。送ったものは必ず足跡に入り、カードのひとことも差し替わる。書き出しのボタンは外し、薄い文字の例に回した -->
+    <textarea id="fp_note" rows="3" maxlength="200" oninput="fpUpdateCount()" aria-label="書く" placeholder="例：最近ハマってるのは、〇〇。／久しぶりに道後に行ってきた"></textarea>
+    <div id="fp_count" style="font-size:11px;color:var(--text-ter);text-align:right;margin-bottom:8px">0 / 200</div>
+    <div class="wr-panel" id="wr_photo" style="display:none">
+      <div class="wr-label">📷 写真（最大4枚）</div>
+      <div id="fp_slots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px"></div>
+      <!-- v1.2.30：読み込めなかった写真があるときの案内（電波とは言わない） -->
+      <div id="fp_photo_notice" role="status" style="display:none;background:#FFF9E6;border-left:3px solid #E6A817;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 12px;margin:0 0 8px;font-size:12px;color:#7D4F00;line-height:1.7">この写真は読み込めませんでした。別の写真を選ぶか、写真なしで送れます</div>
+      <div style="font-size:11px;color:var(--text-ter);line-height:1.6"><span id="fp_who">あなた</span>の名前で、登録メンバーに見えます。顔や住所が写っていないか確かめてください。</div>
     </div>
-    <div style="font-size:12px;color:var(--text-ter);margin-bottom:6px">写真（最大4枚・なくても投稿できます）</div>
-    <div id="fp_slots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px"></div>
-    <!-- v1.2.30：読み込めなかった写真があるときの案内（電波とは言わない） -->
-    <div id="fp_photo_notice" role="status" style="display:none;background:#FFF9E6;border-left:3px solid #E6A817;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 12px;margin:-6px 0 12px;font-size:12px;color:#7D4F00;line-height:1.7">この写真は読み込めませんでした。別の写真を選ぶか、写真なしで投稿できます</div>
     <!-- v1.2.17：display:none の入力欄は、LINE内ブラウザなどで開かないことがあるため、「見えないだけ」の入力欄にして、＋追加は<label>で開く -->
     <input type="file" id="fp_file" accept="image/*" multiple tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" onchange="fpFilesChosen(this)">
-    <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">📍 場所（任意）　日付は自動で入ります</div>
-    <select id="fp_place" style="margin-bottom:12px;min-height:44px"><option value="">選ばない</option></select>
-    <details class="more-box"><summary>帰省・出没も知らせる（任意）</summary>
-      <div style="font-size:12px;color:var(--text-sub);line-height:1.7;margin-bottom:10px">帰省や出没の予定は、「出没」の自分のカードの「✏️更新する」から入れられます。</div>
-      <button type="button" class="btn" onclick="closeFootprintModal();switchRadarTab('radar')" style="width:100%;margin-bottom:12px;min-height:44px">「出没」を開く</button>
-    </details>
-    <div style="background:var(--blue-light);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;line-height:1.7;color:var(--text-sub);margin-bottom:14px">
-      <span id="fp_who">あなた</span>の名前で、登録メンバーに見えます。<br>顔や住所が写っていないか確認してから投稿してください。
+    <div class="wr-panel" id="wr_trip" style="display:none">
+        <div class="wr-label">🧳 いまの状態（帰省・出没が終わったら、在住を選ぶ）</div>
+        <select id="us" style="display:none">
+          <option value="在住（松山在住）">松山に在住</option>
+          <option value="松山以外に在住">松山以外に在住</option>
+          <option value="帰省予定">帰省予定あり</option>
+          <option value="帰省中">帰省中</option>
+          <option value="出没予定">出没予定</option>
+          <option value="出没中">出没中</option>
+        </select>
+        <div class="status-btns" id="us_btns">
+          <button type="button" class="pill" data-val="在住（松山在住）" onclick="setUpdateStatus_(this.getAttribute('data-val'))">松山に在住</button>
+          <button type="button" class="pill" data-val="松山以外に在住" onclick="setUpdateStatus_(this.getAttribute('data-val'))">松山以外に在住</button>
+          <button type="button" class="pill" data-val="帰省予定" onclick="setUpdateStatus_(this.getAttribute('data-val'))">帰省予定あり</button>
+          <button type="button" class="pill" data-val="帰省中" onclick="setUpdateStatus_(this.getAttribute('data-val'))">帰省中</button>
+          <button type="button" class="pill" data-val="出没予定" onclick="setUpdateStatus_(this.getAttribute('data-val'))">出没予定</button>
+          <button type="button" class="pill" data-val="出没中" onclick="setUpdateStatus_(this.getAttribute('data-val'))">出没中</button>
+        </div>
+        <div style="display:none"><!-- v1.2.43：行き先は📍場所の欄と兼ねる。この欄は処理のためだけに残す -->
+        <div id="ud_dest_wrap" style="display:none;margin-bottom:12px">
+          <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">🧳 行き先（必須）</div>
+          <select id="ud_dest"><option value="">選択してください</option><option>松山</option><option>愛媛（松山以外）</option><option>香川</option><option>徳島</option><option>高知</option><option>関東</option><option>関西</option><option>名古屋・東海</option><option>広島</option><option>福岡</option><option>九州</option><option>北海道・東北</option><option>海外</option><option>その他</option></select>
+        </div>
+        </div>
+        <input type="hidden" id="ud">
+        <div id="ud_wrap" style="display:none;margin-bottom:12px">
+          <div style="font-size:12px;color:var(--text-ter);margin-bottom:4px">🗓 帰省期間（任意）</div>
+          <input type="hidden" id="ud_start"><input type="hidden" id="ud_end">
+          <div class="rcal" id="rcal"></div>
+          <div id="ud_raw_note" style="display:none;font-size:12px;color:var(--text-sub);margin-top:6px;line-height:1.6"></div>
+        </div>
+    </div>
+    <div class="wr-panel" id="wr_place" style="display:none">
+      <div class="wr-label" id="wr_place_label">📍 場所（日付は自動で入ります）</div>
+      <select id="fp_place" style="min-height:44px"><option value="">選ばない</option></select>
+    </div>
+    <div class="wr-ann" id="wr_ann" style="display:none">📢 コルクボードにも載ります（1行目の先頭40字がタイトル）</div>
+    <div class="wr-icons" role="group" aria-label="付け足す">
+      <button type="button" class="wr-ic" id="wr_ic_photo" aria-pressed="false" aria-label="写真" title="写真" onclick="wrToggle_('photo')">📷</button>
+      <button type="button" class="wr-ic" id="wr_ic_place" aria-pressed="false" aria-label="場所" title="場所" onclick="wrToggle_('place')">📍</button>
+      <button type="button" class="wr-ic" id="wr_ic_trip" aria-pressed="false" aria-label="帰省・出没" title="帰省・出没" onclick="wrToggle_('trip')">🧳</button>
+      <button type="button" class="wr-ic" id="wr_ic_ann" aria-pressed="false" aria-label="お知らせ" title="お知らせ" onclick="wrToggle_('ann')">📢</button>
     </div>
     <div id="fp_err" style="font-size:12px;color:#a32d2d;margin-bottom:8px;display:none"></div>
     <!-- v1.2.29：送っている途中・送れなかったときの表示（専門用語なし。ボタンは「もう一度送る」だけ） -->
     <div id="fp_stat" role="status" aria-live="polite" style="display:none;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px"></div>
     <button id="fp_retry" onclick="fpRetryCurrent_()" style="display:none;width:100%;padding:13px;background:#c9a96e;color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;min-height:48px">もう一度送る</button>
-    <button id="fp_btn" onclick="submitFootprint()" style="width:100%;padding:13px;background:#c9a96e;color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;min-height:48px">投稿する</button>
+    <button id="fp_btn" onclick="submitFootprint()" style="width:100%;padding:13px;background:#c9a96e;color:white;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;min-height:48px">送る</button>
   </div>
 </div>
 
@@ -924,19 +917,19 @@ function selectPeriod(p){selectedPeriod=p;populateFilters();renderM();}
 // ===================================================
 // v1.2.40：書き込み口は「＋書く」の1つ
 // ===================================================
-function writeFabUpdate_(t){ var f=document.getElementById('write-fab'); if(f) f.className='write-fab'+(t==='a'?'':' show'); }   // 安心宣言（読む画面）では出さない
+// v1.2.43：「＋書く」で書く画面が直接開く。写真館のタブを開いているときだけ「＋写真を入れる」になり、写真館の入力画面を開く
+var WR_TAB = 'r';
+function writeFabUpdate_(t){
+  WR_TAB = t;
+  var f=document.getElementById('write-fab'); if(f) f.className='write-fab'+(t==='a'?'':' show');   // 安心宣言（読む画面）では出さない
+  var l=document.getElementById('write-fab-label'); if(l) l.textContent=(t==='g')?'写真を入れる':'書く';
+}
 function openWriteSheet_(){
   if(!getMyUid()){ authGateShow_(); return; }   // 登録証が無い端末は、本人確認へ（各投稿口と同じ扱い）
-  document.getElementById('write-sheet').classList.add('show');
+  if(WR_TAB==='g'){ openGalleryUpload_(); return; }
+  openFootprintModal();
 }
-function closeWriteSheet_(){ var s=document.getElementById('write-sheet'); if(s) s.classList.remove('show'); }
-function writeGo_(kind){
-  closeWriteSheet_();
-  if(kind==='update'){ go('r'); switchRadarTab('radar'); openMyUpdate_(); }
-  else if(kind==='foot'){ go('r'); switchRadarTab('foot'); openFootprintModal(); }
-  else if(kind==='board'){ go('b'); openBoardModal(); }
-  else if(kind==='photo'){ openGalleryUpload_(); }
-}
+function closeWriteSheet_(){}
 function openMyUpdate_(){
   var me=M.find(function(x){ return isMine(x); });
   if(!me){ showToast(MY_CARD_CHECKED ? '自分のカードが見つかりません。少し待ってから、もう一度お試しください' : '名簿を読み込み中です。少し待ってから、もう一度お試しください'); return; }
@@ -1109,6 +1102,8 @@ function memberCardHTML(m){
       ?'<p style="font-size:18px;color:var(--text);font-weight:700;line-height:1.5;margin:6px 0;letter-spacing:0.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">'+escHtmlLite(noteText)+'</p>'
       :'<p style="font-size:14px;color:var(--text-ter);margin:6px 0">(近況の投稿はありません)</p>')) // ← v1.2.27：写真つきの近況は、左にサムネイルを置く
     // ← v1.2.13：近況履歴が実際にある人にだけリンクを出す（0件の人にまで出すと押しても空振りになるため）
+    // v1.2.43：趣味が空の人にだけ、自分のカードに一言（本人だけに見える）
+    +((isMine(m) && !hobbyText)?'<button type="button" class="my-hobby-hint" onclick="openDet('+m.id+')">🎯 趣味を書くと、話のきっかけになります</button>':'')
     +(m.hasNoteHistory?'<button class="note-history-btn" data-id="'+m.id+'" style="align-self:flex-start;background:none;border:none;padding:0;margin:0 0 4px;font-size:12px;color:var(--blue-mid);cursor:pointer;font-family:inherit;text-decoration:underline">📖 過去の近況を見る</button>':'')
     // ▼ 下部：小さく名前・期・部活、ハート、更新ボタン ▼
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:'+pc+'14;border-radius:8px;padding:8px 10px;margin-top:2px">'
@@ -1120,7 +1115,8 @@ function memberCardHTML(m){
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">'
         +'<button class="'+favBtnClass+'" onclick="toggleFav('+m.id+',event)"'+favBtnTitle+' style="font-size:16px;background:none;border:none;padding:0;cursor:pointer">'+(m.fav?'❤️':'🤍')+'</button>'
- // v1.2.40：自分のカードの「更新する」ボタンは、右下の「＋書く」→「近況を更新する」に集約した
+ // v1.2.43：自分のカードにだけ「自己紹介を直す」（エリア・部活・表示名・趣味）。近況・帰省・出没は「＋書く」から
+        +(isMine(m)?'<button type="button" class="my-intro-btn" onclick="openDet('+m.id+')">自己紹介を直す</button>':'')
       +'</div>'
     +'</div>'
   +'</div>';
@@ -1408,6 +1404,7 @@ function syncUpdateStatusUI_(){
   if(visit) refreshDestOptions_();
   document.getElementById('ud_wrap').style.display = trip ? 'block' : 'none';
   if(trip) rcInit_();
+  if(typeof wrSync_ === 'function') wrSync_();   // ← v1.2.43：書く画面の「場所（行き先）」の出し入れ
   if(!trip){
     document.getElementById('ud_start').value = '';
     document.getElementById('ud_end').value = '';
@@ -1444,7 +1441,6 @@ function initUpdateFormUI_(res){
   var dd = document.getElementById('ud_dest');
   ensureOption_(dd, res && res.destination);
   dd.value = S(res && res.destination);
-  document.getElementById('u_more').open = false;
   syncUpdateStatusUI_();
 }
 // ---- v1.2.13：範囲カレンダー（開始日→終了日の順にタップ） ----
@@ -1562,29 +1558,24 @@ function doUpdate(){
     errEl.textContent="ニックネームを入力するか、「本名で表示」を選んでください";
     errEl.style.display="block";return;
   }
-  var hcErr=validateHomecoming_();
-  if(hcErr){errEl.textContent=hcErr;errEl.style.display="block";return;}
+  // v1.2.43：自己紹介を直す画面。状態・期間・ひとことは送らない（「＋書く」の書く画面で変える）
   var btn=document.getElementById("u_btn");
-  btn.disabled=true;btn.textContent="更新中...";
+  btn.disabled=true;btn.textContent="送っています...";
   var params={
     action:"updateStatus",
     uid:getMyUid(), // ← v1.2.34：写真つきはPOSTで送るため、登録証を自分で付ける（写真なしの通信は、自動で付く）
     area:document.getElementById("ue").value.trim(),
-    status:document.getElementById("us").value,
-    homecoming:getHomecomingValue_(),
-    destination:getDestinationValue_(),
-    note:document.getElementById("un").value.trim(),
     club:document.getElementById("uc").value,
     hobby:document.getElementById("uh").value.trim(),
     nickname:nickname
   };
   function finish(res){
-    btn.disabled=false;btn.textContent="更新する";
+    btn.disabled=false;btn.textContent="この内容で直す";
     if(res&&res.success){
       if(res.uid){ try{ localStorage.setItem('mk18_uid', res.uid); }catch(e){} } // ← v1.2.7：近況更新でも写真館用IDを保存し、本人確認が両方で連動するよう修正
       closeModal();
       // ← v1.2.12：内容が何も変わっていない更新は、最終更新日時が動かず順番も変わらない。その理由が伝わるよう、メッセージを出し分ける
-      showToast(res.photo?"✓ 近況を更新しました！足跡にも残しました":(res.changed===false?"変更はありませんでした（順番はそのまま）":"✓ 近況を更新しました！"));
+      showToast(res.changed===false?"変更はありませんでした":"✓ 自己紹介を直しました");
       if(res.photo){ FP=[]; FP_EXTRA=[]; } // ← v1.2.27：足跡の一覧は、次に開いた時に読み直す
       upPicked=[];upRenderSlots();
       loadFromAPI();loadMyCard();
@@ -1912,7 +1903,7 @@ function renderGalleryAuthNeeded_(){
     '<div class="auth-card" style="grid-column:1/-1">'
     + '<div class="auth-card-title">🔑 本人確認のお願い</div>'
     + '<div class="auth-card-text">この環境では、まだ本人確認ができていません。<br>（LINEやSafariなど、開く場所ごとに1回ずつ必要です）</div>'
-    + '<a class="btn-gold" href="register.html?return=gallery#radar">本人確認をする</a>'
+    + '<button type="button" class="btn-gold" onclick="authGateShow_()">本人確認をする</button>'
     + '<div class="auth-card-sub">未登録の方は <a href="register.html#register">メンバー登録する</a></div>'
     + '</div>';
 }
@@ -2796,7 +2787,7 @@ function renderFootprintAuthNeeded_(){
     '<div class="auth-card">'
     + '<div class="auth-card-title">🔑 本人確認のお願い</div>'
     + '<div class="auth-card-text">この環境では、まだ本人確認ができていません。<br>（LINEやSafariなど、開く場所ごとに1回ずつ必要です）</div>'
-    + '<a class="btn-gold" href="register.html?return=footprint#radar">本人確認をする</a>'
+    + '<button type="button" class="btn-gold" onclick="authGateShow_()">本人確認をする</button>'
     + '<div class="auth-card-sub">未登録の方は <a href="register.html#register">メンバー登録する</a></div>'
     + '</div>';
 }
@@ -3427,14 +3418,94 @@ function openFootprintModal(){
   fpCurrent = null; fpResetStat_(); // ← v1.2.29
   document.getElementById('fp_note').value = '';
   document.getElementById('fp_err').style.display = 'none';
+  WR = { photo:false, place:false, trip:false, ann:false }; wrRender_();   // ← v1.2.43：開いた瞬間は、書く欄と「送る」だけ
   document.getElementById('fp_btn').disabled = false;
-  document.getElementById('fp_btn').textContent = '投稿する';
+  document.getElementById('fp_btn').textContent = wrBtnLabel_();
   document.getElementById('fp_place').innerHTML = '<option value="">選ばない</option>' + AREA_ORDER.map(function(a){ return '<option value="'+escHtmlLite(a)+'">'+escHtmlLite(a)+'</option>'; }).join('');
   document.getElementById('fp_who').textContent = MY_CARD ? ('「' + MY_CARD.name + '（' + MY_CARD.period + '）」') : 'あなた';
   fpUpdateCount(); fpRenderSlots(); fpUpdatePhotoNotice_();
   fpRestoreDraft_(); // ← v1.2.29：前回、写真を端末に残せずに終わった投稿のひとことを戻す
   document.getElementById('modal-footprint').classList.add('show');
 }
+// ===================================================
+// v1.2.43：書く画面のアイコン（📷写真／📍場所／🧳帰省・出没／📢お知らせ）。押したものだけ欄が出る
+//   送る順：足跡 → カードのひとこと（🧳のときは状態・期間も。写真は付けない＝足跡が二重にならない）→ 📢のときだけコルクボード
+//   足跡のあとが失敗しても、足跡は残る（控えめに知らせる）
+// ===================================================
+var WR = { photo:false, place:false, trip:false, ann:false };
+var WR_ME = null;   // 🧳を初めて押したときに読む、本人の登録内容（状態・期間・住まい）
+function wrBtnLabel_(){ return WR.ann ? '送って告知' : '送る'; }
+function wrNeedPlace_(){ return WR.trip && isVisitStatus_(document.getElementById('us').value); }
+function wrRender_(){
+  var show = function(id, on){ var e=document.getElementById(id); if(e) e.style.display = on ? 'block' : 'none'; };
+  var placeOn = WR.place || wrNeedPlace_();
+  show('wr_photo', WR.photo); show('wr_trip', WR.trip); show('wr_place', placeOn); show('wr_ann', WR.ann);
+  ['photo','place','trip','ann'].forEach(function(k){
+    var b=document.getElementById('wr_ic_'+k); if(b) b.setAttribute('aria-pressed', ((k==='place'?placeOn:WR[k]) ? 'true' : 'false'));
+  });
+  var lab=document.getElementById('wr_place_label');
+  if(lab) lab.textContent = wrNeedPlace_() ? '📍 場所（出没の行き先・必須）' : '📍 場所（日付は自動で入ります）';
+  var btn=document.getElementById('fp_btn'); if(btn && !fpBusy) btn.textContent = wrBtnLabel_();
+}
+function wrSync_(){ if(WR.trip) wrRender_(); }   // 状態のボタンを押したとき（syncUpdateStatusUI_ から呼ばれる）
+function wrToggle_(k){
+  if(fpBusy) return;
+  if(k==='place' && wrNeedPlace_()){ showToast('出没のときは、場所（行き先）が要ります'); return; }
+  WR[k] = !WR[k];
+  if(k==='photo' && !WR.photo){ fpPicked = []; fpRenderSlots(); fpUpdatePhotoNotice_(); }
+  if(k==='place' && !WR.place) document.getElementById('fp_place').value = '';
+  if(k==='photo' && WR.photo){ fpRenderSlots(); }
+  if(k==='trip' && WR.trip && !WR_ME){ wrLoadMe_(); }
+  wrRender_();
+}
+function wrLoadMe_(){
+  gasGet({action:"verify"}, function(res){
+    if(!(res && res.found && !res.multiple)){
+      WR.trip = false; wrRender_();
+      showToast('登録内容を読み込めませんでした。もう一度🧳を押してください');
+      return;
+    }
+    WR_ME = { area: S(res.area).trim(), status: S(res.status) };
+    var ue=document.getElementById('ue'); ensureOption_(ue, res.area); ue.value = S(res.area);
+    document.getElementById('us').value = res.status || '在住（松山在住）';
+    initUpdateFormUI_(res);
+    if(isVisitStatus_(res.status) && res.destination){ var fpPl=document.getElementById('fp_place'); ensureOption_(fpPl, res.destination); fpPl.value = S(res.destination); }
+    wrRender_();
+  });
+}
+// 足跡が送れたあとに続ける分（カード・コルクボード）。足跡の控え（item.extra）に入っているので、あとから自動で送られた足跡でも同じに動く
+function wrPost_(body){
+  return fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return { success:false, error:'通信エラー' }; });
+}
+function wrFollowUps_(item){
+  var x = item.extra || null;
+  if(!x || (!x.card && !x.ann)){ showToast('✓ 足跡を残しました！'); return Promise.resolve(); }
+  var fails = [];
+  var p = Promise.resolve();
+  if(x.card){
+    p = p.then(function(){
+      var b = { action:'updateStatus', uid:item.uid, via:'write' };
+      if(x.note) b.note = x.note;
+      if(x.trip){ b.status = x.trip.status; b.homecoming = x.trip.homecoming; b.destination = x.trip.destination; }
+      return wrPost_(b).then(function(res){ if(!(res && res.success)) fails.push('カード'); });
+    });
+  }
+  if(x.ann){
+    p = p.then(function(){
+      return wrPost_({ action:'postBoard', uid:item.uid, title:x.ann.title, detail:x.ann.detail, cat:'告知' })
+        .then(function(res){ if(!(res && res.success)) fails.push('コルクボード'); });
+    });
+  }
+  return p.then(function(){
+    if(fails.length) showToast('✓ 足跡には残しました（' + fails.join('・') + 'には載せられませんでした）');
+    else showToast(x.ann ? '✓ 送りました。コルクボードにも載せました' : '✓ 送りました');
+    if(x.card){ loadFromAPI(); }
+    if(x.ann && typeof loadBoardFromAPI === 'function'){ loadBoardFromAPI(); }
+  });
+}
+
 function closeFootprintModal(){ document.getElementById('modal-footprint').classList.remove('show'); if(typeof renderOutboxBanner_==='function') renderOutboxBanner_(); } // v1.2.29：閉じたあとも、送れていない足跡は帯で残す
 function fpUpdateCount(){
   document.getElementById('fp_count').textContent = document.getElementById('fp_note').value.length + ' / ' + FP_NOTE_MAX;
@@ -3966,10 +4037,26 @@ function submitFootprint(){
   if(!uid){ errEl.textContent = '登録情報が確認できません'; errEl.style.display = 'block'; return; }
   if(fpLoading > 0){ showToast('写真を読み込んでいます。少しお待ちください'); return; }
   if(!note && good.length === 0){ errEl.textContent = 'ひとこと、または写真を入れてください'; errEl.style.display = 'block'; return; }
+  // v1.2.43：🧳・📢のときの確かめ（足跡を送る前に。足跡のあとで断られないように）
+  var trip = null, ann = null;
+  if(WR.ann && !note){ errEl.textContent = 'お知らせは、文を書いてください（1行目がタイトルになります）'; errEl.style.display = 'block'; return; }
+  if(WR.trip){
+    if(!WR_ME){ showToast('登録内容を読み込んでいます。少しお待ちください'); return; }
+    var st = document.getElementById('us').value;
+    if(isVisitStatus_(st)){
+      if(!place){ errEl.textContent = '出没のときは、📍場所（行き先）を選んでください'; errEl.style.display = 'block'; return; }
+      if(place === WR_ME.area && place !== '海外' && place !== 'その他'){ errEl.textContent = '行き先は、ふだんの住まい（' + WR_ME.area + '）とは別の場所を選んでください'; errEl.style.display = 'block'; return; }
+    }
+    var a1 = document.getElementById('ud_start').value, b1 = document.getElementById('ud_end').value;
+    if(isTripStatus_(st) && ((a1 && !b1) || (!a1 && b1))){ errEl.textContent = '期間は、終わりの日も選んでください（1日だけなら同じ日をもう一度）'; errEl.style.display = 'block'; return; }
+    trip = { status: st, homecoming: getHomecomingValue_(), destination: isVisitStatus_(st) ? place : '' };
+  }
+  if(WR.ann){ ann = { title: note.split('\n')[0].trim().slice(0, 40), detail: note }; }
   var btn = document.getElementById('fp_btn');
-  fpBusy = true; btn.disabled = true; btn.textContent = '処理中...';
+  fpBusy = true; btn.disabled = true; btn.textContent = '送っています...';
   var item = {
     id: fpNewId_(), uid: uid, note: note, place: place, createdAt: Date.now(), tries: 0, rounds: 0,
+    extra: { card: !!(note || trip), note: note, trip: trip, ann: ann },   // ← v1.2.43：足跡のあとに続ける分
     images: good.map(function(p){ return { image: p.prepared.image, thumbnail: p.prepared.thumbnail }; }),
     meta: good.map(function(p){ return p.meta; })
   };
@@ -3997,8 +4084,8 @@ function fpRunSend_(item, fromModal, manual){
     if(r.ok){
       obDel_(item.id); fpClearDraft_(item.id);
       if(r.attempts > 1 && r.firstFail) fpLogError_(item, { stage: r.firstFail.stage, outcome: 'recovered', error: r.firstFail.error, tries: r.attempts, ms: r.ms, round: (item.rounds || 0) + 1 });
-      if(isCur()){ fpBusy = false; fpCurrent = null; if(btn){ btn.disabled = false; btn.textContent = '投稿する'; } fpResetStat_(); if(fpModalOpen_()) closeFootprintModal(); }
-      showToast('✓ 足跡を残しました！');
+      if(isCur()){ fpBusy = false; fpCurrent = null; if(btn){ btn.disabled = false; btn.textContent = '送る'; } fpResetStat_(); if(fpModalOpen_()) closeFootprintModal(); }
+      wrFollowUps_(item);   // ← v1.2.43：カード → 📢のときだけコルクボード（失敗しても足跡は残る）
       FP = []; FP_EXTRA = []; loadFootprints(); renderOutboxBanner_();
       return;
     }
@@ -4015,7 +4102,7 @@ function fpRunSend_(item, fromModal, manual){
       if(isCur()){
         // 断られた：やり直しても通らないので、元の投稿画面に戻す（内容と写真は、そのまま残っている）
         obDel_(item.id); fpClearDraft_(item.id); fpBusy = false; fpCurrent = null;
-        if(btn){ btn.disabled = false; btn.textContent = '投稿する'; }
+        if(btn){ btn.disabled = false; btn.textContent = wrBtnLabel_(); }
         fpResetStat_();
         var errEl = document.getElementById('fp_err'); errEl.textContent = msg; errEl.style.display = 'block';
       } else if(code === 'daily_limit_exceeded'){
