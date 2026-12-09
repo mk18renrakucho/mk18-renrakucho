@@ -111,27 +111,23 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 <!-- トップ -->
 <div id="top">
   <div class="header">
-    <div class="badge">✍️ 連絡帳に書き込む</div>
-    <h1>何をしますか？</h1>
-    <p class="sub">書き込む内容を選んでください</p>
-  </div>
-  <div class="branch-wrap">
-    <button class="branch-btn" onclick="goToRegister()">
-      <div class="icon">📝</div>
-      <div class="title">メンバー登録する</div>
-      <div class="desc">出没レーダーに名前を載せる<br>名前・期・部活・エリアを登録します</div>
-    </button>
-    <button class="branch-btn" onclick="showSection('radar')">
-      <div class="icon">📡</div>
-      <div class="title">近況を更新する</div>
-      <div class="desc">登録情報を確認してから変更できます<br>名前＋確認用の数字4桁で本人確認します</div>
-    </button>
-    <button class="branch-btn" onclick="showSection('board')">
-      <div class="icon">📌</div>
-      <div class="title">みんなに知らせる（コルクボード）</div>
-      <div class="desc">告知（イベント・集まり）やつぶやきを書く<br>名前＋確認用の数字4桁で本人確認します</div>
-    </button>
-    <!-- v1.2.12：LINE VOOMの終了（2026年9月30日）に伴い、公式お知らせの案内先を「View & News」に差し替え -->
+    <div class="badge">📝 メンバー登録</div>
+ <h1>はじめての方はこちら</h1>
+ <p class="sub">登録すると、連絡帳に名前が載ります</p>
+ </div>
+ <div class="branch-wrap">
+ <button class="branch-btn" onclick="goToRegister()">
+ <div class="icon">📝</div>
+ <div class="title">メンバー登録する</div>
+ <div class="desc">出没レーダーに名前を載せる<br>名前・期・部活・エリアを登録します</div>
+ </button>
+ <!-- v1.2.43：近況・コルクボードへの書き込み口は、連絡帳の右下「＋書く」の1つに集約した（ここからは書かない）。本人確認も連絡帳の画面で行う -->
+ <a class="branch-btn" href="index.html" style="text-decoration:none;display:block">
+ <div class="icon">📖</div>
+ <div class="title">登録済みの方は、連絡帳を開く</div>
+ <div class="desc">書くときは、連絡帳の右下の「＋書く」から<br>はじめての端末では、名前＋確認用の数字4桁を聞かれます</div>
+ </a>
+ <!-- v1.2.12：LINE VOOMの終了（2026年9月30日）に伴い、公式お知らせの案内先を「View & News」に差し替え -->
     <div class="voom-card">
       <div class="icon">📢</div>
       <div class="info">
@@ -181,7 +177,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
       <p id="inv_msg" style="display:none;color:#c0392b;font-size:13px;line-height:1.7;margin-top:8px"></p>
     </div>
     <button class="submit-btn" id="inv_btn" onclick="submitInviteGate()">次へ</button>
-    <p style="font-size:12px;color:#7a6f65;line-height:1.8;margin-top:14px">コードがない方は、誘ってくれた方にお尋ねください。<br>すでに登録済みの方は、トップの「近況を更新する」からどうぞ。</p>
+    <p style="font-size:12px;color:#7a6f65;line-height:1.8;margin-top:14px">コードがない方は、誘ってくれた方にお尋ねください。<br>すでに登録済みの方は、トップの「連絡帳を開く」からどうぞ。</p>
   </div>
 </div>
 
@@ -1276,8 +1272,7 @@ function showToast(msg){
 
 var hash = window.location.hash;
 if(hash === '#register') goToRegister();
-else if(hash === '#radar') showSection('radar');
-else if(hash === '#board') showSection('board');
+else if(hash === '#radar' || hash === '#board'){ location.replace('index.html'); }   // ← v1.2.43：古いリンク（LINEのメニュー・ブックマーク）は連絡帳へ。近況・コルクボードは「＋書く」から
 </script>
 </body>
 </html>
