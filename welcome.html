@@ -86,8 +86,8 @@ input[type=text]:focus{border-color:var(--accent)}
 .btn-web:hover{background:var(--accent-dark)}
 .btn-web-disabled{
   display:flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;padding:16px;background:#2a3a4a;color:#6a7a8a;
-  border:1.5px solid #3a4a5a;border-radius:var(--r);font-family:inherit;font-size:15px;font-weight:700;
+  width:100%;padding:11px;background:#f3f3f3;color:#a0a0a0;
+  border:1.5px dashed #d4d4d4;border-radius:var(--r);font-family:inherit;font-size:13px;font-weight:500;
   cursor:not-allowed;text-decoration:none;
 }
 .choice-note{font-size:12px;color:var(--sub);text-align:center;margin-top:-8px}
@@ -95,6 +95,10 @@ input[type=text]:focus{border-color:var(--accent)}
 .block-title{font-size:18px;font-weight:700;color:#e74c3c;margin-bottom:8px}
 .block-msg{font-size:13px;color:var(--sub);line-height:1.7}
 .footer{font-size:11px;color:var(--sub);margin-top:22px;opacity:.5}
+/* v1.2.45：公式アカウント登録ボタンの動き */
+@keyframes pico{0%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(0.98)}36%{transform:scale(1.05)}48%{transform:scale(1)}100%{transform:scale(1)}}
+.btn-line.pico{animation:pico 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.btn-line.pico{animation:none;outline:3px solid var(--accent);outline-offset:2px}}
 </style>
 </head>
 <body>
@@ -125,7 +129,7 @@ input[type=text]:focus{border-color:var(--accent)}
     <div class="screen" id="sc-ok" style="background:#fff;border-radius:12px;padding:4px 0">
       <div class="big-icon">✅</div>
       <div class="ok-title">認証完了！</div>
-      <div class="ok-msg">さすが北高卒業生ですね👍<br>ご利用前に以下をご確認ください。</div>
+      <div class="ok-msg">さすが北高卒業生ですね👍<br>次は、LINEの公式アカウント登録です。<br>その前に、以下をご確認ください。</div>
       <div id="invite-box" style="display:none;background:#FAEEDA;border:1px solid #813100;border-radius:12px;padding:12px 14px;margin-bottom:16px;text-align:center">
         <div style="font-size:12px;color:#5a2200;font-weight:700;margin-bottom:6px">🎟 あなたの招待コード</div>
         <div id="invite-code-text" style="font-size:22px;font-weight:700;letter-spacing:.12em;color:#5a2200"></div>
@@ -136,23 +140,24 @@ input[type=text]:focus{border-color:var(--accent)}
         <p>②登録情報（名前・期・部活・エリア・近況）は同窓生間で共有されます。</p>
         <p>③住所・電話番号・メールアドレスは収集しません。</p>
         <p>④本サービスは同窓生の近況共有を目的としており、個人間の連絡・取引・仲介には使用できません。</p>
-        <p>⑤退会したい場合は、登録後にアプリの「安心宣言」からいつでも退会できます。アプリから退会できないときは、下記のフォームより管理者にお問い合わせください。</p>
+        <p>⑤退会したい場合は、登録後にアプリの「安心宣言」から、名前と4桁の数字が分かれば、いつでも退会できます。4桁の数字を忘れたときなど、アプリから退会できないときは、下記のフォームより管理者にお問い合わせください。</p>
         <p>⑥運営者の判断によりサービスを終了する場合があります。</p>
       </div>
       <label class="terms-check">
         <input type="checkbox" id="agree-check" onchange="toggleLineBtn()">
         <span>上記6項目の利用規約に同意します</span>
       </label>
+      <p class="choice-note" id="agree-hint" style="font-size:13px;font-weight:700;color:var(--accent);margin:-8px 0 14px">☝ チェックを入れると、下のボタンが押せます</p>
       <div class="choices">
+        <a class="btn-line" id="line-btn" href="https://line.me/ti/p/%40711epvso" target="_blank"
+          style="pointer-events:none;opacity:0.4;" onclick="return false;">
+          📱 次へ：LINEの公式アカウント登録
+        </a>
+        <p class="choice-note">公式アカウント登録のあとで、個人登録の画面に進めます。<br>登録後は、リッチメニューから簡単に操作できます。</p>
         <a class="btn-web-disabled" id="web-btn" href="javascript:void(0)">
           📲 LINEを使わない登録は、準備中です
         </a>
         <p class="choice-note" id="web-note">いまは、LINEからのご登録のみ受け付けています。</p>
-        <a class="btn-line" id="line-btn" href="https://line.me/ti/p/%40711epvso" target="_blank"
-          style="pointer-events:none;opacity:0.4;" onclick="return false;">
-          📱 LINEで友だち追加する
-        </a>
-        <p class="choice-note">リッチメニューから簡単に操作できます</p>
         <p class="choice-note" style="font-size:13px;font-weight:700;color:var(--accent);margin-top:4px">
           📋 <a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" style="color:var(--accent)">フォームで管理者にお問い合わせ</a>
         </p>
@@ -185,12 +190,12 @@ input[type=text]:focus{border-color:var(--accent)}
       </div>
     </div>
   </div>
-  <div class="footer">北高 連絡帳 v1.2.43<br>© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+  <div class="footer">北高 連絡帳 v1.2.45<br>© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 </div>
 <script>
 // ===================================================
 // v1.2.12：Web（LINEなし）での登録を許すかどうかの切り替え。
-//   false（現在）：LINE公式アカウントの友だち追加のみ。Web登録ボタンは無効のまま、
+//   false（現在）：LINE公式アカウントの登録のみ。Web登録ボタンは無効のまま、
 //                  クイズ正解の印（mk18_quiz_passed_at）も端末に保存しない。
 //   true          ：Web登録ボタンが有効になり、クイズ正解の印を保存する。
 //                  ※通知（LINE）が届かない登録になるため、通知手段が整うまではfalseのままにする。
@@ -231,11 +236,19 @@ function setupWebButton(){
   n.textContent = 'LINEを使わずにWebだけで登録します（LINEの通知は届きません）';
 }
 
-// 利用規約に同意したら、LINE友だち追加ボタン（とWebボタンが有効な場合はそちらも）を押せるようにする
+// 利用規約に同意したら、LINE公式アカウント登録ボタン（とWebボタンが有効な場合はそちらも）を押せるようにする
+// v1.2.45：押せるようになったボタンは、押すまで「ピコッ」と動き続ける（押したあとは動かさない）
+var lineClicked = false;
 function toggleLineBtn(){
   var checked = document.getElementById('agree-check').checked;
   var btn = document.getElementById('line-btn');
   var web = document.getElementById('web-btn');
+  var hint = document.getElementById('agree-hint');
+  if(hint){
+    hint.style.display = 'block';
+    hint.textContent = checked ? '☝ 次は、下の緑のボタンを押してください' : '☝ チェックを入れると、下のボタンが押せます';
+  }
+  if(checked && !lineClicked) btn.classList.add('pico'); else btn.classList.remove('pico');
   if(checked){
     btn.style.pointerEvents = 'auto';
     btn.style.opacity = '1';
@@ -268,11 +281,18 @@ function check(){
   current = pickQuestion(current);
   document.getElementById('q-text').textContent = current.q;
   document.getElementById('err').textContent = '❌ 違います。問題を変えました。';
-  document.getElementById('remain').textContent = 'あと'+left+'回試せます';
+  document.getElementById('remain').textContent = '1問分かれば大丈夫。分かる問題が出るまで、問題が替わります（あと'+left+'回）';
   document.getElementById('q-input').value = '';
   document.getElementById('q-input').focus();
 }
+document.getElementById('line-btn').addEventListener('click', function(){
+  if(this.style.pointerEvents === 'none') return;
+  lineClicked = true;
+  this.classList.remove('pico');
+});
 setupWebButton();
+toggleLineBtn();
+window.addEventListener('pageshow', toggleLineBtn);
 
 // ===================================================
 // v1.2.25：招待コード。招待リンク（welcome.html?code=XXXXXXXX）で開かれた時、
