@@ -173,7 +173,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .ws-sub{display:block;font-size:12px;color:var(--text-sub);margin-top:2px;line-height:1.5}
 /* v1.2.43：書く画面。開いた瞬間は書く欄と「送る」だけ。写真・場所・帰省出没・お知らせは、下の小さなアイコンにしまう */
 .wr-icons{display:flex;gap:8px;margin:2px 0 12px}
-.wr-ic{flex:1;min-height:46px;border:1px solid var(--border);border-radius:12px;background:var(--white);font-size:20px;line-height:1;cursor:pointer;font-family:inherit;padding:0}
+.wr-ic{flex:1;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--border);border-radius:12px;background:var(--white);font-size:20px;line-height:1.1;cursor:pointer;font-family:inherit;padding:6px 2px}
+.wr-ic .t{font-size:11px;line-height:1.3;color:var(--text-sub);white-space:nowrap;font-weight:400}
+.wr-ic[aria-pressed="true"] .t{color:#7D4F00;font-weight:700}
+.wr-cap{font-size:12px;color:var(--text-ter);margin:2px 0 6px}
+.wr-dest{font-size:12px;line-height:1.7;color:var(--text-sub);background:#F7F5F0;border-radius:var(--radius-sm);padding:8px 10px;margin:-4px 0 12px}
+.wr-dest b{color:var(--text);font-weight:700}
 .wr-ic[aria-pressed="true"]{border-color:#c9a96e;background:#FBF4E6;box-shadow:inset 0 0 0 1px #c9a96e}
 .wr-ic:focus-visible{outline:2px solid #c9a96e;outline-offset:2px}
 .wr-panel{margin-bottom:12px}
@@ -463,7 +468,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【3】使い道</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">本サービスは同窓生の近況共有を目的としており、他の目的には使いません。個人間の連絡・取引・仲介には使用できません。</div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【4】保管場所と外部サービス</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・情報は、Googleのサービス（スプレッドシート・ドライブ・メール）に保管しています。写真（足跡・写真館）の保存先は、管理者の非公開のドライブです（アプリを通して、登録した人だけが見られます）。<br><br>・LINE公式アカウントは、入口（合言葉クイズ）に使っています。アプリの登録情報には、LINEの情報を保存していません。クイズの途中経過だけ、LINEのユーザーIDと一緒に、6時間、一時的に覚えます。<br><br>・登録や近況の更新があると、管理者のメールにお知らせが届きます（管理者だけが見られます）。<br><br>・部室の写真アルバムは、各部活のOB幹事が自主管理するGoogleフォトです。管理者（佐々木）は写真データを管理しません。</div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【5】書かないでください</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">ひとこと・趣味・コメントなど、自由に書ける欄には、住所・電話番号・健康状態・他の人の個人情報を書かないでください。<br><br>写真に他の人が写るときは、写った人に確かめてから載せてください。写った人から依頼があれば、管理者が非表示にします。</div></div>
-  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【6】退会（いつでも自分でできます）</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">このアプリから、いつでも退会できます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐに消えるもの</div>登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">名前を「退会したメンバー」に変えて残るもの</div>あなたが書いたコメントと、コルクボードの投稿（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、管理者が確認して、手作業で消します。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐには消えないもの</div>・誤操作に備えたコピー … 14日後に自動で消えます<br>・写真のゴミ箱 … 最長30日で消えます<br>・管理者のメール … 登録・近況更新のお知らせ（管理者だけが見られます）は残ります<br>・送信失敗の記録 … 登録IDは消え、機種などの診断の情報だけが残ります<br>・招待コードの記録 … 登録IDは消え、コードが使われたという記録だけが残ります<br>・お問い合わせフォームの回答 … 管理者のGoogleアカウントに残ります（退会では自動で消えません。消してほしいときは、お問い合わせください）<br>・依頼の記録 … 名乗った名前は消え、日時と対応だけが残ります<div style="margin-top:10px">退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。</div><div style="text-align:center;margin:14px 0 4px"><button class="wd-btn" onclick="openWithdrawModal()">退会する</button></div><div style="font-size:12px;margin-top:10px">アプリから退会できないときは → <a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
+  <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【6】退会（いつでも自分でできます）</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">このアプリから、いつでも退会できます。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐに消えるもの</div>登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">名前を「退会したメンバー」に変えて残るもの</div>あなたが書いたコメントと、コルクボードの投稿（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、取り違えを防ぐため、コルクボードやお気に入りなどは自動では触らず、管理者が確認して、手作業で処理します。<div style="font-size:12px;font-weight:500;color:var(--text);margin:10px 0 2px">すぐには消えないもの</div>・誤操作に備えたコピー … 14日後に自動で消えます<br>・写真のゴミ箱 … 最長30日で消えます<br>・管理者のメール … 登録・近況更新のお知らせ（管理者だけが見られます）は残ります<br>・送信失敗の記録 … 登録IDは消え、機種などの診断の情報だけが残ります<br>・招待コードの記録 … 登録IDは消え、コードが使われたという記録だけが残ります<br>・お問い合わせフォームの回答 … 管理者のGoogleアカウントに残ります（退会では自動で消えません。消してほしいときは、お問い合わせください）<br>・依頼の記録 … 名乗った名前は消え、日時・期・依頼の種類・対応が残ります<div style="margin-top:10px">退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。登録に招待コードが必要な間は、新しい招待コードが必要です。</div><div style="text-align:center;margin:14px 0 4px"><button class="wd-btn" onclick="openWithdrawModal()">退会する</button></div><div style="font-size:12px;margin-top:10px">アプリから退会できないときは → <a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【7】お問い合わせ</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">ご質問・ご相談、自分に関する情報の非表示の依頼、アプリから退会できないときは、お問い合わせフォームからご連絡ください。対応は、1週間以内に行います。メールアドレスは預かっていないので、個別のお返事は出せません。<div style="text-align:center;margin:10px 0 2px"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc6bMMp95yYXFY1CGYaJWWLvIQM1yhB6o4-26Hp0f6ZgVUHHQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style="color:var(--blue-mid);font-weight:500">📋 お問い合わせフォームはこちら</a></div></div></div>
   <div class="card" style="margin-bottom:10px"><div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:8px">【8】万一のとき、運営について</div><div style="font-size:13px;color:var(--text-sub);line-height:1.7">・情報が外に出た恐れがあるときは、分かった時点で、アプリのお知らせでお伝えします。アプリを開かない方には、届かない場合があります。<br><br>・このシステムは、佐々木宗明個人のボランティアで運営しています。運営を続けられなくなったときは、事前にお知らせします。後継者に引き継ぐ場合は、引き継ぐ前にお知らせし、引き継ぎを望まない方は、先に退会できます。引き継ぐ人がいなければ、すべてのデータを削除して終了します。</div></div>
   <div style="background:var(--blue-light);border-radius:var(--radius);padding:14px;text-align:center">
@@ -628,13 +633,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
       <div class="wr-label" id="wr_place_label">📍 場所（日付は自動で入ります）</div>
       <select id="fp_place" style="min-height:44px"><option value="">選ばない</option></select>
     </div>
-    <div class="wr-ann" id="wr_ann" style="display:none">📢 コルクボードにも載ります（1行目の先頭40字がタイトル）</div>
+    <div class="wr-cap">つけたいものを押してください</div>
     <div class="wr-icons" role="group" aria-label="付け足す">
-      <button type="button" class="wr-ic" id="wr_ic_photo" aria-pressed="false" aria-label="写真" title="写真" onclick="wrToggle_('photo')">📷</button>
-      <button type="button" class="wr-ic" id="wr_ic_place" aria-pressed="false" aria-label="場所" title="場所" onclick="wrToggle_('place')">📍</button>
-      <button type="button" class="wr-ic" id="wr_ic_trip" aria-pressed="false" aria-label="帰省・出没" title="帰省・出没" onclick="wrToggle_('trip')">🧳</button>
-      <button type="button" class="wr-ic" id="wr_ic_ann" aria-pressed="false" aria-label="お知らせ" title="お知らせ" onclick="wrToggle_('ann')">📢</button>
+      <button type="button" class="wr-ic" id="wr_ic_photo" aria-pressed="false" aria-label="写真" onclick="wrToggle_('photo')"><span aria-hidden="true">📷</span><span class="t">写真</span></button>
+      <button type="button" class="wr-ic" id="wr_ic_place" aria-pressed="false" aria-label="場所" onclick="wrToggle_('place')"><span aria-hidden="true">📍</span><span class="t">場所</span></button>
+      <button type="button" class="wr-ic" id="wr_ic_trip" aria-pressed="false" aria-label="帰省・出没" onclick="wrToggle_('trip')"><span aria-hidden="true">🧳</span><span class="t">帰省・出没</span></button>
+      <button type="button" class="wr-ic" id="wr_ic_ann" aria-pressed="false" aria-label="告知" onclick="wrToggle_('ann')"><span aria-hidden="true">📢</span><span class="t">告知</span></button>
     </div>
+    <div class="wr-dest" id="wr_dest" aria-live="polite"></div>
     <div id="fp_err" style="font-size:12px;color:#a32d2d;margin-bottom:8px;display:none"></div>
     <!-- v1.2.29：送っている途中・送れなかったときの表示（専門用語なし。ボタンは「もう一度送る」だけ） -->
     <div id="fp_stat" role="status" aria-live="polite" style="display:none;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px"></div>
@@ -738,13 +744,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
     <div class="header"><div><div class="header-title">北高 連絡帳</div><div class="header-sub">松山北高校 同窓会ネットワーク</div></div></div>
     <div class="auth-gate-body">
       <div id="wdDoneTitle" style="font-size:18px;font-weight:700;margin-bottom:10px">退会しました。</div>
-      <div style="font-size:14px;line-height:1.8;color:var(--text-sub)">登録情報を削除しました。ご利用ありがとうございました。<br>また使いたくなったら、新しいメンバーとして登録できます。</div>
+      <div style="font-size:14px;line-height:1.8;color:var(--text-sub)">登録情報を削除しました。ご利用ありがとうございました。<br>また使いたくなったら、新しいメンバーとして登録できます。（登録に招待コードが必要な間は、新しい招待コードが必要です）</div>
       <button class="btn btn-primary" onclick="location.href='welcome.html'" style="width:100%;min-height:48px;margin-top:24px;font-size:15px">閉じる</button>
     </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.43　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.45　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -3316,7 +3322,7 @@ function withdrawVerify(){
 // 2. 確認画面（足跡を消す時と同じ作り。「やめる」を大きく、退会は赤・小さめ）
 function wdAskFinal_(){
   askConfirm_('退会しますか？',
-    '登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分が、消えます。取り消せません。\n\nあなたが書いたコメントと、コルクボードの投稿は、名前を「退会したメンバー」に変えて残ります（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、管理者が確認して、手作業で消します。\n\n※誤操作に備えたコピーは14日後、写真のゴミ箱は最長30日で消えます。\n※管理者のメールにある、登録・近況更新のお知らせは、残ります。送信失敗の記録は、登録IDが消え、機種などの診断の情報だけが残ります。お問い合わせフォームの回答は、管理者のGoogleアカウントに残ります。依頼の記録は、名乗った名前が消え、日時と対応だけが残ります。\n※退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。',
+    '登録情報（名前・期・部活・ニックネーム・エリア・状態・行き先・帰省の期間・趣味・4桁・登録ID）、近況の履歴、足跡（写真とコメント）、写真館の写真、お気に入り、この端末に保存した分が、消えます。取り消せません。\n\nあなたが書いたコメントと、コルクボードの投稿は、名前を「退会したメンバー」に変えて残ります（タイトルと本文は、そのまま残ります）。同じ名前の別のメンバーがいる場合は、取り違えを防ぐため、コルクボードやお気に入りなどは自動では触らず、管理者が確認して、手作業で処理します。\n\n※誤操作に備えたコピーは14日後、写真のゴミ箱は最長30日で消えます。\n※管理者のメールにある、登録・近況更新のお知らせは、残ります。送信失敗の記録は、登録IDが消え、機種などの診断の情報だけが残ります。お問い合わせフォームの回答は、管理者のGoogleアカウントに残ります。依頼の記録は、名乗った名前が消え、日時・期・依頼の種類・対応が残ります。\n※退会したあとに登録し直すことはできますが、今までの内容は戻りません。新しいメンバーとして、最初からになります。登録に招待コードが必要な間は、新しい招待コードが必要です。',
     '退会する',
     function(){ doWithdraw_(); },
     function(){ WD_CRED = null; });
@@ -3362,7 +3368,7 @@ function doWithdraw_(){
 
 // 4. 端末の後始末（登録証・一覧の控え・書きかけの足跡・失敗の記録・新着の印の控え・送信待ちの投稿）
 function wdCleanDevice_(){
-  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog', 'mk18_seen_v1'].forEach(function(k){
+  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog', 'mk18_seen_v1', 'mk18_invite_code', 'mk18_quiz_passed_at', 'mk18_terms_agreed_at'].forEach(function(k){
     try{ localStorage.removeItem(k); }catch(e){}
   });
   try{ FP_OB_MEM = {}; }catch(e){}
@@ -3428,8 +3434,8 @@ function openFootprintModal(){
   document.getElementById('modal-footprint').classList.add('show');
 }
 // ===================================================
-// v1.2.43：書く画面のアイコン（📷写真／📍場所／🧳帰省・出没／📢お知らせ）。押したものだけ欄が出る
-//   送る順：足跡 → カードのひとこと（🧳のときは状態・期間も。写真は付けない＝足跡が二重にならない）→ 📢のときだけコルクボード
+// v1.2.43：書く画面のアイコン（📷写真／📍場所／🧳帰省・出没／📢告知）。押したものだけ欄が出る
+//   送る順：足跡 → カード（ひとこと。🧳のときは状態・期間も。写真は付けない＝足跡が二重にならない。v1.2.45：📢のときは、ひとこと（近況）を告知の文で置き換えない）→ 📢のときだけコルクボード
 //   足跡のあとが失敗しても、足跡は残る（控えめに知らせる）
 // ===================================================
 var WR = { photo:false, place:false, trip:false, ann:false };
@@ -3439,13 +3445,27 @@ function wrNeedPlace_(){ return WR.trip && isVisitStatus_(document.getElementByI
 function wrRender_(){
   var show = function(id, on){ var e=document.getElementById(id); if(e) e.style.display = on ? 'block' : 'none'; };
   var placeOn = WR.place || wrNeedPlace_();
-  show('wr_photo', WR.photo); show('wr_trip', WR.trip); show('wr_place', placeOn); show('wr_ann', WR.ann);
+  show('wr_photo', WR.photo); show('wr_trip', WR.trip); show('wr_place', placeOn);
+  wrRenderDest_(placeOn);
   ['photo','place','trip','ann'].forEach(function(k){
     var b=document.getElementById('wr_ic_'+k); if(b) b.setAttribute('aria-pressed', ((k==='place'?placeOn:WR[k]) ? 'true' : 'false'));
   });
   var lab=document.getElementById('wr_place_label');
   if(lab) lab.textContent = wrNeedPlace_() ? '📍 場所（出没の行き先・必須）' : '📍 場所（日付は自動で入ります）';
   var btn=document.getElementById('fp_btn'); if(btn && !fpBusy) btn.textContent = wrBtnLabel_();
+}
+// v1.2.45：送る前に「どこに載るか」を見せる（文字は固定の文だけ。入力された内容は入れない）
+function wrRenderDest_(placeOn){
+  var el = document.getElementById('wr_dest'); if(!el) return;
+  var L = ['<b>足跡</b>に載ります'];
+  if(placeOn && !wrNeedPlace_()) L.push('場所は、足跡につきます');
+  if(WR.trip){
+    L.push('<b>出没レーダー</b>のカードの、' + (WR.ann ? '' : 'ひとこと・') + '状態・期間' + (wrNeedPlace_() ? '・行き先' : '') + 'が変わります');
+  } else if(!WR.ann){
+    L.push('<b>出没レーダー</b>のカードの、ひとことが、この文に変わります');
+  }
+  if(WR.ann) L.push('<b>コルクボード</b>にも載ります（1行目の先頭40字がタイトル）。カードのひとことは、変わりません');
+  el.innerHTML = '送り先<br>' + L.map(function(x){ return '・' + x; }).join('<br>');
 }
 function wrSync_(){ if(WR.trip) wrRender_(); }   // 状態のボタンを押したとき（syncUpdateStatusUI_ から呼ばれる）
 function wrToggle_(k){
@@ -3557,7 +3577,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.43';
+var FP_APP_VERSION = 'v1.2.45';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
@@ -4039,7 +4059,7 @@ function submitFootprint(){
   if(!note && good.length === 0){ errEl.textContent = 'ひとこと、または写真を入れてください'; errEl.style.display = 'block'; return; }
   // v1.2.43：🧳・📢のときの確かめ（足跡を送る前に。足跡のあとで断られないように）
   var trip = null, ann = null;
-  if(WR.ann && !note){ errEl.textContent = 'お知らせは、文を書いてください（1行目がタイトルになります）'; errEl.style.display = 'block'; return; }
+  if(WR.ann && !note){ errEl.textContent = '告知は、文を書いてください（1行目がタイトルになります）'; errEl.style.display = 'block'; return; }
   if(WR.trip){
     if(!WR_ME){ showToast('登録内容を読み込んでいます。少しお待ちください'); return; }
     var st = document.getElementById('us').value;
@@ -4056,7 +4076,7 @@ function submitFootprint(){
   fpBusy = true; btn.disabled = true; btn.textContent = '送っています...';
   var item = {
     id: fpNewId_(), uid: uid, note: note, place: place, createdAt: Date.now(), tries: 0, rounds: 0,
-    extra: { card: !!(note || trip), note: note, trip: trip, ann: ann },   // ← v1.2.43：足跡のあとに続ける分
+    extra: { card: !!trip || (!ann && !!note), note: ann ? '' : note, trip: trip, ann: ann },   // v1.2.45：告知の文は、カードのひとこと（近況）に入れない   // ← v1.2.43：足跡のあとに続ける分
     images: good.map(function(p){ return { image: p.prepared.image, thumbnail: p.prepared.thumbnail }; }),
     meta: good.map(function(p){ return p.meta; })
   };
