@@ -750,7 +750,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="footer">北高 連絡帳 v1.2.45　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.46　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 
 </div>
 
@@ -3368,7 +3368,7 @@ function doWithdraw_(){
 
 // 4. 端末の後始末（登録証・一覧の控え・書きかけの足跡・失敗の記録・新着の印の控え・送信待ちの投稿）
 function wdCleanDevice_(){
-  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog', 'mk18_seen_v1', 'mk18_invite_code', 'mk18_quiz_passed_at', 'mk18_terms_agreed_at'].forEach(function(k){
+  ['mk18_uid', 'mk18_members_cache', 'mk18_fp_draft', 'mk18_errlog', 'mk18_seen_v1', 'mk18_invite_code', 'mk18_line_entry_at', 'mk18_quiz_passed_at', 'mk18_terms_agreed_at'].forEach(function(k){
     try{ localStorage.removeItem(k); }catch(e){}
   });
   try{ FP_OB_MEM = {}; }catch(e){}
@@ -3577,7 +3577,7 @@ function fpRemove(i){ fpPicked.splice(i, 1); fpRenderSlots(); fpUpdatePhotoNotic
 //  ・投稿ごとの番号（clientPostId）で、サーバーが二重投稿を防ぐ／送れなかった投稿は端末（IndexedDB）に残り、電波が戻ったとき・次に開いたときにも自動で送る（アプリを閉じている間は送れない）
 //  ・失敗の記録（機種・版数・失敗した場所・写真の大きさ）を、自動で管理用シートに送る（ひとことと写真の中身は送らない）
 // ===================================================
-var FP_APP_VERSION = 'v1.2.45';
+var FP_APP_VERSION = 'v1.2.46';
 var FP_RETRY_DELAYS = [2000, 6000, 15000];          // 自動でやり直すまでの待ち時間（最初の1回のあと、3回まで）
 var FP_SEND_TIMEOUT_MS = 60000;                      // 1回の送信を待つ上限
 var FP_MAX_AUTO_ROUNDS = 3;                          // つながっているのに送れない状態が続いたとき、自動で送るのは、この回数のまとまりまで
