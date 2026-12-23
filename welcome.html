@@ -95,7 +95,7 @@ input[type=text]:focus{border-color:var(--accent)}
 .block-title{font-size:18px;font-weight:700;color:#e74c3c;margin-bottom:8px}
 .block-msg{font-size:13px;color:var(--sub);line-height:1.7}
 .footer{font-size:11px;color:var(--sub);margin-top:22px;opacity:.5}
-/* v1.2.45：公式アカウント登録ボタンの動き */
+/* v1.2.46：公式アカウント登録ボタンの動き */
 @keyframes pico{0%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(0.98)}36%{transform:scale(1.05)}48%{transform:scale(1)}100%{transform:scale(1)}}
 .btn-line.pico{animation:pico 1.8s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.btn-line.pico{animation:none;outline:3px solid var(--accent);outline-offset:2px}}
@@ -190,7 +190,7 @@ input[type=text]:focus{border-color:var(--accent)}
       </div>
     </div>
   </div>
-  <div class="footer">北高 連絡帳 v1.2.45<br>© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+  <div class="footer">北高 連絡帳 v1.2.46<br>© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 </div>
 <script>
 // ===================================================
@@ -237,7 +237,7 @@ function setupWebButton(){
 }
 
 // 利用規約に同意したら、LINE公式アカウント登録ボタン（とWebボタンが有効な場合はそちらも）を押せるようにする
-// v1.2.45：押せるようになったボタンは、押すまで「ピコッ」と動き続ける（押したあとは動かさない）
+// v1.2.46：押せるようになったボタンは、押すまで「ピコッ」と動き続ける（押したあとは動かさない）
 var lineClicked = false;
 function toggleLineBtn(){
   var checked = document.getElementById('agree-check').checked;
