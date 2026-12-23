@@ -147,17 +147,18 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 <div class="form-section" id="register-gate">
   <button class="back-btn" onclick="showTop()">← 戻る</button>
   <div class="header">
-    <div class="badge">🔑 本人確認</div>
-    <h1>まずはこちらから</h1>
-    <p class="sub">メンバー登録の前に、入口のページでの確認があります</p>
+    <div class="badge">📝 メンバー登録</div>
+    <h1>公式LINEから開いてください</h1>
+    <p class="sub">このままの画面では登録に進めません</p>
   </div>
   <div class="gate-card">
     <div class="gate-icon">📋</div>
-    <div class="gate-title">入口のページへお進みください</div>
+    <div class="gate-title">追加済みの方は、トークのメニューから</div>
     <div class="gate-desc">
-      メンバー登録の前に、入口のページで合言葉クイズと利用規約の確認をしています。<br>
-      LINE公式アカウントの追加も、入口のページから行えます。
+      公式LINEのトーク画面を開き、下のメニューから進んでください。
     </div>
+    <a class="gate-link-btn" href="https://line.me/ti/p/%40711epvso">公式LINEを開く</a>
+    <div class="gate-desc" style="margin-top:22px">はじめての方は、合言葉クイズと利用規約の確認から始めます。</div>
     <a class="gate-link-btn" href="welcome.html">入口のページへ進む</a>
   </div>
 </div>
@@ -203,7 +204,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
         <div style="font-size:28px;font-weight:700;color:#813100;letter-spacing:.2em" id="done_bd"></div>
       </div>
     </div>
-    <button class="submit-btn" onclick="showTop()">トップに戻る</button>
+    <a class="submit-btn" href="index.html" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none">連絡帳を開く</a>
   </div>
 </div>
 
@@ -506,7 +507,7 @@ textarea{resize:vertical;min-height:90px;line-height:1.6}
 </div>
 
 </div>
-<div class="footer">北高 連絡帳 v1.2.45　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
+<div class="footer">北高 連絡帳 v1.2.46　© 2026 佐々木宗明（33期）All rights reserved. 無断転載・複製を禁じます。</div>
 <div class="overlay" id="overlay"><div class="spinner"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -1269,6 +1270,9 @@ function showToast(msg){
   t.classList.add('show');
   setTimeout(function(){ t.classList.remove('show'); }, 3500);
 }
+
+// v1.2.46：LINEの案内リンク（?from=line）で開いた時点で記録する。先に「連絡帳を開く」を押しても、登録で戻されない
+if(hasFromLineParam()) markLineEntry();
 
 var hash = window.location.hash;
 if(hash === '#register') goToRegister();
